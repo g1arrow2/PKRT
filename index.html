@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PKRT得物运营-本地缓存</title>
+    <title>PKRT得物运营-本地缓存-V1.0</title>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
     <style>
         :root {
@@ -24,9 +24,9 @@
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
             --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
         }
-        
+
         * { margin:0; padding:0; box-sizing:border-box; }
-        
+
         body {
             font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
             background: var(--bg);
@@ -34,76 +34,59 @@
             padding: 24px;
             min-height: 100vh;
         }
-        
+
         .container { max-width: 1440px; width: 100%; margin: 0 auto; }
-        
+
         .nav-tabs { display:flex; gap:6px; margin-bottom:24px; background:var(--card); padding:8px; border-radius:16px; box-shadow:var(--shadow); flex-wrap:wrap; }
-        
         .nav-btn { padding:12px 20px; border:none; background:transparent; border-radius:10px; cursor:pointer; font-weight:600; font-size:0.9rem; color:var(--text-light); transition:all 0.3s ease; display:flex; align-items:center; gap:8px; }
-        
         .nav-btn:hover { background:var(--primary-light); color:var(--primary); }
         .nav-btn.active { background:var(--primary); color:white; box-shadow:0 4px 12px rgba(99,102,241,0.3); }
-        
+
         .module-content { display:none; animation:fadeIn 0.3s ease; }
         .module-content.active { display:block; }
-        
+
         @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-        
-        .card { 
-            background:var(--card); 
-            border-radius:16px; 
-            padding:24px; 
-            box-shadow:var(--shadow); 
-            border:1px solid var(--border); 
-            margin-bottom:20px; 
-            transition:all 0.3s ease; 
-            position:relative; 
+
+        .card {
+            background:var(--card);
+            border-radius:16px;
+            padding:24px;
+            box-shadow:var(--shadow);
+            border:1px solid var(--border);
+            margin-bottom:20px;
+            transition:all 0.3s ease;
+            position:relative;
         }
         .card:hover { box-shadow:var(--shadow-lg); }
-        
+
         h2 { margin:0 0 20px 0; color:var(--text); font-size:1.25rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; padding-bottom:16px; border-bottom:2px solid var(--primary-light); }
-        
+
         #scanIn { width:100%; padding:18px 20px; font-size:1.2rem; border:2px solid var(--primary); border-radius:12px; font-weight:600; background:var(--primary-light); }
-        
+
         .file-box { border:2px dashed var(--border); border-radius:12px; padding:32px 24px; text-align:center; cursor:pointer; position:relative; background:var(--card); transition:all 0.3s ease; font-weight:600; color:var(--text-light); }
         .file-box:hover { border-color:var(--primary); background:var(--primary-light); color:var(--primary); transform:translateY(-2px); }
         .file-box input { position:absolute; inset:0; opacity:0; cursor:pointer; }
-        
+
         .status { font-size:0.85rem; color:var(--text-light); margin-top:12px; font-weight:500; }
-        
+
         .res-item { display:flex; align-items:center; gap:20px; padding:20px; border:1px solid var(--border); border-radius:12px; margin-bottom:12px; background:var(--card); transition:all 0.3s ease; }
         .res-item:hover { box-shadow:var(--shadow); }
-        
         .res-img { width:100px; height:100px; border-radius:10px; object-fit:cover; border:2px solid var(--border); }
-        
+
         .pdd-oid { font-family:'SF Mono',Monaco,monospace; font-size:0.85rem; color:var(--text-light); background:var(--bg); padding:6px 12px; border-radius:8px; font-weight:600; }
-        
+
         .dw-input { flex:1; padding:14px 16px; border:2px solid var(--border); border-radius:10px; font-size:1rem; font-weight:500; transition:all 0.3s ease; background:var(--bg); }
         .dw-input:focus { border-color:var(--primary); outline:none; background:var(--primary-light); box-shadow:0 0 0 3px rgba(99,102,241,0.1); }
-        
+
         .recent-box { margin-top:20px; background:var(--bg); padding:16px; border-radius:12px; border:1px solid var(--border); }
-        
         .recent-item { font-size:0.85rem; color:var(--text-light); display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed var(--border); }
         .recent-item:last-child { border-bottom:none; }
-        
-        .stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
-        
-        .stat-item { background:var(--card); padding:20px; border-radius:12px; border:1px solid var(--border); text-align:center; transition:all 0.3s ease; }
-        .stat-item:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); }
-        
-        .stat-value { font-size:1.5rem; font-weight:700; color:var(--primary); margin-bottom:8px; }
-        .stat-value.profit { color: var(--success); }
-        .stat-value.cost { color: var(--danger); }
-        
+
         table { width:100%; border-collapse:collapse; font-size:0.9rem; }
         th, td { padding:14px 16px; border:1px solid var(--border); text-align:left; vertical-align: middle; }
         th { background:var(--bg); color:var(--text-light); font-weight:600; text-transform:uppercase; font-size:0.8rem; letter-spacing:0.5px; }
         tr:hover td { background:var(--primary-light); }
-        
-        .warn-row { background-color: var(--warning-light) !important; }
-        .warn-row td { color: #92400E; font-weight: 600; }
-        .row-return { background-color: #FEF2F2 !important; }
-        
+
         .btn { padding:10px 20px; border-radius:10px; border:none; cursor:pointer; font-weight:600; font-size:0.9rem; transition:all 0.3s ease; display:inline-flex; align-items:center; gap:6px; }
         .btn:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
         .btn-primary { background:var(--primary); color:white; }
@@ -113,35 +96,36 @@
         .btn-danger { background:var(--danger); color:white; }
         .btn-danger:hover { background:#DC2626; }
         .btn-outline { background:white; border:1px solid var(--border); color:var(--text-light); font-size:0.8rem; padding:6px 12px; }
-        
-        .toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:rgba(17, 24, 39, 0.9); color:white; padding:12px 30px; border-radius:8px; font-size:15px; font-weight:bold; z-index:9999; opacity:0; transition:all 0.3s ease; pointer-events:none; text-align:center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); margin-top: -20px; }
+        .btn-outline:hover { border-color:var(--primary); color:var(--primary); background:var(--primary-light); }
+
+        .toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:rgba(17, 24, 39, 0.9); color:white; padding:12px 30px; border-radius:8px; font-size:15px; font-weight:bold; z-index:10005; opacity:0; transition:all 0.3s ease; pointer-events:none; text-align:center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); margin-top: -20px; }
         .toast.show { opacity:1; margin-top: 0; }
-        
+
         .manual-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); z-index: 10000; align-items: center; justify-content: center; }
         .manual-content { background: var(--card); width: 92%; max-width: 620px; border-radius: 16px; box-shadow: var(--shadow-lg); padding: 24px; }
-        
+
         .pending-input-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; background: var(--card); padding: 24px; border-radius: 16px; border: 1px solid var(--border); box-shadow: var(--shadow); }
         .pending-input-grid input, .pending-input-grid select { padding: 14px 16px; border-radius: 10px; border: 2px solid var(--border); font-size: 0.95rem; font-weight: 500; transition: all 0.3s ease; background: var(--bg); }
         .pending-input-grid input:focus, .pending-input-grid select:focus { border-color: var(--primary); outline: none; background: var(--primary-light); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
-        
+
         #pendingArea table { width: 100%; table-layout: fixed; border-collapse: collapse; }
         #pendingArea th, #pendingArea td { padding: 14px 16px; border: 1px solid var(--border); word-break: break-word; vertical-align: middle; }
         #pendingArea th { background: var(--bg); color: var(--text-light); font-weight: 600; }
-        
+
         .state-arrived { background: var(--success-light); color: #065F46; font-weight: 600; padding: 4px 12px; border-radius: 6px; }
         .state-transit { background: var(--warning-light); color: #92400E; font-weight: 600; padding: 4px 12px; border-radius: 6px; }
         .state-return { background: var(--danger-light); color: #991B1B; font-weight: 600; padding: 4px 12px; border-radius: 6px; }
         .state-matched { background: var(--bg); color: var(--text-light); font-weight: 600; padding: 4px 12px; border-radius: 6px; }
-        
+
         .btn-copy-modern { background: var(--bg); color: var(--text-light); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 4px; }
         .btn-copy-modern:hover { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
         .btn-copy-modern.copied { background: var(--success); color: white; border-color: var(--success); }
 
         .pur-card { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
-        .pur-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: #FAFAFA; border-bottom: 1px solid var(--border); transition: background 0.3s; }
+        .pur-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 16px 20px; background: #FAFAFA; border-bottom: 1px solid var(--border); transition: background 0.3s; flex-wrap: wrap; }
         .pur-body { padding: 16px 20px; }
-        .pur-sku-title { font-size: 1.15rem; font-weight: 800; color: var(--text); font-family: 'SF Mono', Monaco, monospace; display: flex; align-items: center; gap: 8px; }
-        
+        .pur-sku-title { font-size: 1.15rem; font-weight: 800; color: var(--text); font-family: 'SF Mono', Monaco, monospace; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
         .custom-checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
         .custom-checkbox input { display: none; }
         .chk-box { width: 22px; height: 22px; border: 2px solid #CBD5E1; border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; background: white; }
@@ -159,12 +143,12 @@
         .search-input:focus { border-color: var(--primary); background: var(--primary-light); }
         .table-input { width: 100%; padding: 8px; border: 2px solid var(--border); border-radius: 6px; font-size: 0.9rem; outline: none; box-sizing: border-box; transition: 0.3s; }
         .table-input:focus { border-color: var(--primary); }
-        .table-select { padding: 8px; border: 2px solid var(--border); border-radius: 6px; font-size: 0.9rem; outline: none; }
 
         .purchase-link-list{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
         .purchase-link{color:var(--primary);text-decoration:none;font-weight:700;background:var(--primary-light);padding:3px 8px;border-radius:6px}
         .purchase-link:hover{text-decoration:underline}
         .purchase-edit-btn{padding:4px 8px;border:1px solid var(--border);background:white;border-radius:6px;cursor:pointer;font-weight:600;color:var(--text-light)}
+        .purchase-edit-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
         .purchase-form-modal{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
         .purchase-form{width:min(620px,96vw);background:#fff;border-radius:14px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
         .purchase-form-grid{display:grid;grid-template-columns:1fr;gap:14px}
@@ -174,16 +158,32 @@
         .purchase-form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
         .purchase-order-shanghai{background:#FEF2F2 !important;border:2px solid #EF4444 !important;box-shadow:0 0 0 2px rgba(239,68,68,.08)}
         .purchase-order-exchange{background:#FFFBEB !important;border:2px solid #F59E0B !important;box-shadow:0 0 0 2px rgba(245,158,11,.12)}
-        .purchase-edit-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
         .order-price{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:5px;background:#F1F5F9;color:#334155;font-weight:700}
         .shanghai-alert{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:5px;background:#FEE2E2;color:#B91C1C;font-weight:800}
         .exchange-alert{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:5px;background:#FEF3C7;color:#92400E;font-weight:800}
+
+        /* 多货号同款匹配样式 */
+        .pur-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid var(--border); }
+        .switch-wrap { display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:0.9rem; cursor:pointer; user-select:none; background:var(--primary-light); color:var(--primary-dark); padding:8px 14px; border-radius:10px; }
+        .switch-wrap input { width:16px; height:16px; accent-color:var(--primary); cursor:pointer; }
+        .group-badge { background:#EDE9FE; color:#6D28D9; padding:3px 9px; border-radius:6px; font-size:0.78rem; font-weight:700; font-family:'PingFang SC',sans-serif; }
+        .sub-sku-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+        .sub-sku-tag { font-family:'SF Mono',Monaco,monospace; font-size:0.78rem; font-weight:600; background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; padding:2px 8px; border-radius:5px; }
+        .sub-sku-tag.active-order { background:#EEF2FF; color:#4338CA; border-color:#A5B4FC; }
+        .order-sku-mini { font-family:'SF Mono',Monaco,monospace; font-size:0.72rem; color:#475569; background:#E2E8F0; padding:1px 6px; border-radius:4px; margin-left:6px; font-weight:600; }
+        .alias-modal-box { width:min(860px,96vw); max-height:88vh; overflow-y:auto; background:#fff; border-radius:16px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+        .alias-query-card { display:flex; flex-direction:column; gap:12px; }
+        .alias-query-item { background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:12px 16px; display:flex; flex-direction:column; gap:8px; }
+        .alias-query-sku-btn { font-family:'SF Mono',Monaco,monospace; font-size:0.82rem; font-weight:700; background:#fff; color:var(--primary-dark); border:1px solid #C7D2FE; padding:4px 10px; border-radius:6px; cursor:pointer; transition:all 0.2s; }
+        .alias-query-sku-btn:hover { background:var(--primary); color:#fff; border-color:var(--primary); }
+        .alias-query-sku-btn.hit { background:#FEF3C7; color:#92400E; border-color:#F59E0B; }
+
         @media (max-width: 1200px) { .pending-input-grid { grid-template-columns: repeat(3, 1fr); } }
         @media (max-width: 768px) { body { padding: 16px; } .nav-tabs { flex-direction: column; } .pending-input-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
-<div id="toast"></div>
+<div id="toast" class="toast"></div>
 
 <div id="manualModal" class="manual-modal">
     <div class="manual-content">
@@ -209,18 +209,68 @@
     </div>
 </div>
 
+<!-- 多货号同款映射管理弹窗 -->
+<div id="aliasModal" class="purchase-form-modal" style="display:none;" onclick="if(event.target===this)closeAliasModal()">
+    <div class="alias-modal-box">
+        <h2 style="margin-bottom:16px;">
+            <span>🔗 多货号同款映射管理</span>
+            <button class="btn btn-outline" onclick="closeAliasModal()">✖ 关闭</button>
+        </h2>
+
+        <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:18px;">
+            <div style="font-weight:700; margin-bottom:12px; color:var(--primary-dark);" id="aliasFormTitle">➕ 新增同款货号组</div>
+            <div style="margin-bottom:12px;">
+                <label style="display:block; margin-bottom:6px; font-weight:700; font-size:0.88rem; color:var(--text-light);">同款名称 / 主货号（选填，不填默认取第一个货号）</label>
+                <input id="aliasGroupName" class="table-input" style="padding:10px 12px;" placeholder="例如：黑色重磅卫衣 / 6XS-025主款">
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="display:block; margin-bottom:6px; font-weight:700; font-size:0.88rem; color:var(--text-light);">* 关联货号列表（支持逗号、空格或换行分隔，至少填2个）</label>
+                <textarea id="aliasSkuInput" class="table-input" style="min-height:80px; font-family:'SF Mono',Monaco,monospace; padding:10px 12px; resize:vertical;" placeholder="例如：&#10;6XS-XXTZ025-MY3&#10;6XS-XXTZ025-BK1&#10;PKRT-025-NEW"></textarea>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-outline" onclick="exportAliasExcel()">📥 导出规则表</button>
+                    <label class="btn btn-outline" style="cursor:pointer;">
+                        📤 导入规则表
+                        <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importAliasExcel(this)">
+                    </label>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-outline" id="cancelEditAliasBtn" style="display:none;" onclick="resetAliasForm()">取消编辑</button>
+                    <button class="btn btn-primary" onclick="saveAliasGroup()">💾 保存同款组</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <strong style="font-size:0.95rem;">已保存的同款货号组</strong>
+            <input id="aliasSearch" class="search-input" style="width:240px; padding:7px 12px;" placeholder="🔍 搜索名称或货号..." oninput="renderAliasTable()">
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:180px;">同款名称 / 主标识</th>
+                        <th>包含货号</th>
+                        <th style="width:140px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="aliasTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 <div class="container">
     <div class="nav-tabs">
         <button class="nav-btn active" onclick="switchTab('match-mod')">📦 快递匹配</button>
         <button class="nav-btn" onclick="switchTab('purchase-mod')">📋 采购汇总</button>
-        <button class="nav-btn" onclick="switchTab('profit-mod')">💰 利润对账</button>
-        <button class="nav-btn" onclick="switchTab('commission-mod')">📊 提成对帐</button>
-        <button class="nav-btn" onclick="switchTab('aftersale-mod')">⚠️ 售后信息</button>
         <button class="nav-btn" onclick="switchTab('admin-mod')">⚙️ 管理中心</button>
         <button class="nav-btn" onclick="switchTab('purchase-manage-mod')">🔗 采购管理</button>
         <button class="nav-btn" onclick="switchTab('pending-mod')">📦 待匹配订单</button>
     </div>
 
+    <!-- 快递匹配模块 -->
     <div id="match-mod" class="module-content active">
         <div class="card">
             <h2>数据源上传</h2>
@@ -239,7 +289,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="card">
             <h2>快递扫码匹配</h2>
             <div style="display:flex; gap:12px; align-items:center;">
@@ -247,7 +297,7 @@
                 <button class="btn btn-primary" onclick="showManualRecordModal()" style="padding:18px 24px; white-space:nowrap;">📝 手动录入记录</button>
             </div>
             <div id="matchResArea" style="margin-top:20px;"></div>
-            <div id="bulkSaveArea" style="display:none; text-align:right; margin-top:20px; border-top:2px solid var(--border); padding-top:20px; justify-content:flex-end; gap:12px; display:flex;">
+            <div id="bulkSaveArea" style="display:none; text-align:right; margin-top:20px; border-top:2px solid var(--border); padding-top:20px; justify-content:flex-end; gap:12px;">
                 <button class="btn btn-success" onclick="copyCurrentDwOnly()">📋 仅复制得物单号</button>
                 <button class="btn btn-primary" onclick="bulkSave()">✅ 批量确认并存档记录</button>
             </div>
@@ -259,13 +309,31 @@
                 <div id="recentList"></div>
             </div>
         </div>
+
+        <div class="card">
+            <h2 style="margin-bottom:14px;">
+                <span>🔗 多货号同款查询</span>
+                <button class="btn btn-outline" onclick="openAliasModal()">⚙️ 管理多货号库</button>
+            </h2>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <input type="text" id="matchAliasQuery" class="dw-input" style="padding:12px 16px;" placeholder="🔍 输入任意货号或同款名称，查询所有关联同款货号（点击货号可一键复制）..." oninput="renderMatchAliasQuery()">
+                <button class="btn btn-outline" onclick="document.getElementById('matchAliasQuery').value=''; renderMatchAliasQuery();">清空</button>
+            </div>
+            <div id="matchAliasResult" class="alias-query-card" style="margin-top:14px;"></div>
+        </div>
     </div>
 
+    <!-- 采购汇总模块 -->
     <div id="purchase-mod" class="module-content">
         <div class="card">
             <h2 style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
                 <span>采购与库存比对数据上传</span>
-                <a href="https://mobile.yangkeduo.com/index.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="font-size:0.85rem; padding:8px 16px; white-space:nowrap; text-decoration:none;">🛒 拼多多网页版</a>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn btn-primary" onclick="openAliasModal()" style="font-size:0.85rem; padding:8px 16px;">
+                        🔗 多货号管理 <span id="aliasCountBadge" style="background:rgba(255,255,255,0.25); padding:1px 7px; border-radius:10px; font-size:0.78rem;">0组</span>
+                    </button>
+                    <a href="https://mobile.yangkeduo.com/index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="font-size:0.85rem; padding:8px 16px; white-space:nowrap; text-decoration:none;">🛒 拼多多网页版</a>
+                </div>
             </h2>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                 <div class="file-box">
@@ -281,6 +349,13 @@
                     <input type="file" onchange="handleExcel(this, 'pending_match')">
                 </div>
             </div>
+            <div class="pur-toolbar">
+                <label class="switch-wrap">
+                    <input type="checkbox" id="mergeAliasToggle" checked onchange="reRenderPur()">
+                    <span>自动合并同款多货号</span>
+                </label>
+                <span id="purSummaryInfo" style="font-size:0.88rem; color:var(--text-light); font-weight:600;">等待上传得物订单表...</span>
+            </div>
         </div>
         <div id="purResultArea" style="display:flex; flex-direction:column; gap:16px;"></div>
         <div style="text-align:right; margin-top:20px;">
@@ -288,129 +363,12 @@
         </div>
     </div>
 
-    <div id="profit-mod" class="module-content">
-        <div class="card">
-            <h2>利润统计概览</h2>
-            <div class="stat-grid">
-                <div class="stat-item"><div id="stat-inc" class="stat-value">¥0.00</div><div style="color:var(--text-light); font-weight:600;">总收入</div></div>
-                <div class="stat-item"><div id="stat-cost" class="stat-value">¥0.00</div><div style="color:var(--text-light); font-weight:600;">总成本</div></div>
-                <div class="stat-item"><div id="stat-profit" class="stat-value">¥0.00</div><div style="color:var(--text-light); font-weight:600;">总利润</div></div>
-                <div class="stat-item"><div id="stat-count" class="stat-value">0</div><div style="color:var(--text-light); font-weight:600;">订单数</div></div>
-            </div>
-            <div class="file-box">
-                <div style="font-size:2rem; margin-bottom:8px;">💰</div>
-                <div>上传得物账单 (N列收入)</div>
-                <div class="status">未上传</div>
-                <input type="file" onchange="handleExcel(this, 'profit')">
-            </div>
-        </div>
-        <div class="card" id="profitTableArea" style="display:none;">
-            <h2>利润明细（可编辑）</h2>
-            <table>
-                <thead>
-                    <tr><th>得物单号</th><th>拼多多单号</th><th>收入 (¥)</th><th>成本 (¥)</th><th>单利 (¥)</th><th>利润率</th></tr>
-                </thead>
-                <tbody id="profitBody"></tbody>
-            </table>
-        </div>
-    </div>
-
-    <div id="commission-mod" class="module-content">
-        <div class="card">
-            <h2>PKRT提成对帐单 - 数据概览</h2>
-            <div class="stat-grid" style="grid-template-columns: repeat(5, 1fr);">
-                <div class="stat-item">
-                    <div id="comm-stat-income" class="stat-value" style="color: #3B82F6;">¥0.00</div>
-                    <div style="color:var(--text-light); font-weight:600;">总收入</div>
-                </div>
-                <div class="stat-item">
-                    <div id="comm-stat-cost" class="stat-value cost">¥0.00</div>
-                    <div style="color:var(--text-light); font-weight:600;">总成本</div>
-                </div>
-                <div class="stat-item">
-                    <div id="comm-stat-profit" class="stat-value profit">¥0.00</div>
-                    <div style="color:var(--text-light); font-weight:600;">总利润</div>
-                </div>
-                <div class="stat-item">
-                    <div id="comm-stat-qty" class="stat-value" style="color: var(--text);">0</div>
-                    <div style="color:var(--text-light); font-weight:600;">订单数量</div>
-                </div>
-                <div class="stat-item">
-                    <div id="comm-stat-commission" class="stat-value" style="color: #F59E0B;">¥0.00</div>
-                    <div style="color:var(--text-light); font-weight:600;">总提成 (利润×20%)</div>
-                </div>
-            </div>
-            
-            <div class="file-box">
-                <div style="font-size:2rem; margin-bottom:8px;">📊</div>
-                <div>点击或拖拽上传《销售订单表》(包含退货工作表)</div>
-                <div id="comm-upload-status" style="font-size:0.85rem; margin-top:8px;">自动解析工作表1(销售数据) 与 "退货退款"工作表(CA列扣减)</div>
-                <input type="file" accept=".xlsx, .xls, .csv" onchange="handleCommissionExcel(this)">
-            </div>
-        </div>
-
-        <div class="card" id="comm-details-card" style="display: none;">
-            <div style="display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap;">
-                <div style="display: flex; gap: 8px;">
-                    <button class="btn btn-outline" onclick="markAsSharedGroup()">🔗 标记共用</button>
-                    <button class="btn btn-outline" onclick="clearSharedGroup()" style="color:var(--danger); border-color:var(--danger-light);">🚫 解除标记</button>
-                    <button class="btn btn-primary" onclick="copyFilteredCommissionOids()">📋 复制单号</button>
-                    <button class="btn btn-success" onclick="exportCommissionData()">📤 导出当前明细</button>
-                </div>
-                <input type="text" id="commSkuFilter" class="search-input" placeholder="🔍 输入货号进行筛选" onkeyup="renderCommissionTable()">
-            </div>
-            <div style="overflow-x: auto;">
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width: 40px; text-align: center;"><input type="checkbox" id="commSelectAll" onchange="toggleAllCommissionSelect(this.checked)"></th>
-                            <th style="width: 140px;">订单号 (A)</th>
-                            <th style="width: 100px;">货号 (D)</th>
-                            <th style="width: 75px;">退货</th>
-                            <th style="width: 90px;">收入 (CF)</th>
-                            <th style="width: 130px;">成本 (¥)</th>
-                            <th style="width: 90px;">其他成本</th>
-                            <th style="width: 90px;">退货成本</th>
-                            <th style="width: 90px;">退货扣减</th>
-                            <th style="width: 60px;">数量</th>
-                            <th style="width: 90px;">利润 (¥)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="commBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <div id="aftersale-mod" class="module-content">
-        <div class="card">
-            <h2>售后统计概览</h2>
-            <div class="stat-grid">
-                <div class="stat-item"><div id="stat-af-count" class="stat-value">0</div><div style="color:var(--text-light); font-weight:600;">售后单数</div></div>
-                <div class="stat-item"><div id="stat-af-refund" class="stat-value" style="color:var(--danger)">¥0.00</div><div style="color:var(--text-light); font-weight:600;">退款预估</div></div>
-            </div>
-            <div class="file-box">
-                <div style="font-size:2rem; margin-bottom:8px;">⚠️</div>
-                <div>上传得物售后表</div>
-                <div class="status">未上传</div>
-                <input type="file" onchange="handleExcel(this, 'aftersale')">
-            </div>
-        </div>
-        <div class="card" id="aftersaleTableArea" style="display:none;">
-            <h2>售后明细</h2>
-            <table>
-                <thead><tr><th>订单号</th><th>货号</th><th>类型</th><th>拦截</th><th>拒收</th><th>退款金额</th></tr></thead>
-                <tbody id="aftersaleBody"></tbody>
-            </table>
-        </div>
-    </div>
-
+    <!-- 管理中心模块 -->
     <div id="admin-mod" class="module-content">
         <div class="card">
             <h2>数据导出与清理</h2>
             <div style="display:flex; gap:12px; flex-wrap:wrap;">
                 <button class="btn btn-primary" onclick="exportMatchLogs()">📥 导出快递匹配存档</button>
-                <button class="btn btn-success" onclick="exportData()">📥 导出利润报表</button>
                 <button id="clearLogsBtn" class="btn btn-danger" onclick="confirmClearLogs()">🗑️ 清空总库历史 (点两次)</button>
             </div>
         </div>
@@ -428,6 +386,7 @@
         </div>
     </div>
 
+    <!-- 采购管理模块 -->
     <div id="purchase-manage-mod" class="module-content">
         <div class="card">
             <h2>🔗 采购管理 <span style="font-size:.8rem;color:var(--text-light);font-weight:500;">保存货号对应的拼多多采购链接</span></h2>
@@ -463,6 +422,7 @@
         </div>
     </div>
 
+    <!-- 待匹配订单模块 -->
     <div id="pending-mod" class="module-content">
         <div class="card">
             <h2>新增待匹配订单</h2>
@@ -489,31 +449,65 @@
 
 <script>
     // ===== 全局状态与基础函数 =====
-    let dataStore = { pddMap: new Map(), jstMap: new Map(), pddPrice: new Map(), profitList: [], afterList: [], pendingMatchSkus: new Map() };
+    let dataStore = { pddMap: new Map(), jstMap: new Map(), pendingMatchSkus: new Map() };
     const LOG_KEY = 'sys_logs_v53';
     let logs = JSON.parse(localStorage.getItem(LOG_KEY)) || [];
     let currentMatchItems = [];
     let clearConfirmStage = 0;
-    let purchasedSkus = new Set();
+    let purchasedKeys = new Set();
     let lastPurLines = [];
     let lastPurHead = [];
+
     const PURCHASE_MANAGE_KEY = 'purchase_manage_v1';
     const PURCHASE_PRICE_KEY = 'purchase_order_price_v1';
-    let purchaseLinks = JSON.parse(localStorage.getItem(PURCHASE_MANAGE_KEY) || '[]').map(x => ({...x, remark: x.remark || ''}));
-    function savePurchaseLinks(){localStorage.setItem(PURCHASE_MANAGE_KEY,JSON.stringify(purchaseLinks));}
-    function getPurchaseLinks(sku){return purchaseLinks.filter(x=>x.sku===String(sku||'').trim());}
-    function normalizePurchaseUrl(url){let v=String(url||'').trim();if(!v)return '';return /^https?:\/\//i.test(v)?v:'https://'+v;}
-    function escapeHtml(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+    const ALIAS_KEY = 'sku_alias_groups_v1';
 
-    
-    // 提成对账专用缓存
-    let commissionData = [];
-    let returnDataMap = new Map();
-    let groupCounter = 1;
+    let purchaseLinks = JSON.parse(localStorage.getItem(PURCHASE_MANAGE_KEY) || '[]').map(x => ({...x, remark: x.remark || ''}));
+    let aliasGroups = JSON.parse(localStorage.getItem(ALIAS_KEY) || '[]');
+    let editingAliasId = '';
+
+    function savePurchaseLinks(){ localStorage.setItem(PURCHASE_MANAGE_KEY, JSON.stringify(purchaseLinks)); }
+    function getPurchaseLinks(sku){ return purchaseLinks.filter(x => x.sku === String(sku || '').trim()); }
+    function normalizePurchaseUrl(url){ let v = String(url || '').trim(); if(!v) return ''; return /^https?:\/\//i.test(v) ? v : 'https://' + v; }
+    function escapeHtml(v){ return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+    // ===== 多货号公共核心函数 =====
+    function normalizeSku(sku) { return String(sku || '').trim().toUpperCase(); }
+    function saveAliasGroupsToLocal() {
+        localStorage.setItem(ALIAS_KEY, JSON.stringify(aliasGroups));
+        updateAliasBadge();
+        renderMatchAliasQuery();
+    }
+    function updateAliasBadge() {
+        const el = document.getElementById('aliasCountBadge');
+        if (el) el.textContent = aliasGroups.length + '组';
+    }
+    function getSkuGroup(sku) {
+        const target = normalizeSku(sku);
+        if (!target) return null;
+        return aliasGroups.find(g => g.skus.some(s => normalizeSku(s) === target)) || null;
+    }
+    function getGroupPurchaseLinks(skuList) {
+        const normSet = new Set(skuList.map(normalizeSku));
+        const seenUrl = new Set();
+        const result = [];
+        purchaseLinks.forEach(item => {
+            if (normSet.has(normalizeSku(item.sku)) && !seenUrl.has(item.url)) {
+                seenUrl.add(item.url);
+                result.push(item);
+            }
+        });
+        return result;
+    }
 
     function showToast(msg) {
         const toast = document.getElementById('toast');
-        if (toast) { toast.innerText = msg; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2500); }
+        if (toast) {
+            toast.innerText = msg;
+            toast.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+        }
     }
 
     function switchTab(id) {
@@ -530,10 +524,10 @@
                 const originalHTML = btnElement.innerHTML; btnElement.classList.add('copied'); btnElement.innerHTML = '✔ 成功';
                 setTimeout(() => { btnElement.classList.remove('copied'); btnElement.innerHTML = originalHTML; }, 1500);
             }
-        }).catch(err => showToast('❌ 复制失败，请重试'));
+        }).catch(() => showToast('❌ 复制失败，请重试'));
     };
 
-    // ===== 原有模块解析逻辑 =====
+    // ===== Excel 解析逻辑 =====
     function handleExcel(input, type) {
         const file = input.files[0];
         if(!file) return;
@@ -544,7 +538,7 @@
                 const lines = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: "" });
                 processData(lines, type);
                 input.parentElement.querySelector('.status').innerText = "✅ 已加载 " + (lines.length-1) + " 行";
-            } catch(err) { alert("文件解析错误"); }
+            } catch(err) { showToast("❌ 文件解析错误"); }
         };
         reader.readAsArrayBuffer(file);
     }
@@ -552,19 +546,16 @@
     function processData(lines, type) {
         const head = lines[0];
         if(!head) return;
-        
+
         if(type === 'pdd') {
-            const iT = 24; 
+            const iT = 24;
             const iO = head.indexOf('订单号') > -1 ? head.indexOf('订单号') : 0;
             const iI = head.indexOf('商品主图') > -1 ? head.indexOf('商品主图') : 0;
-            const iP = head.indexOf('订单金额') > -1 ? head.indexOf('订单金额') : 0;
-            const iQ = head.indexOf('数量') > -1 ? head.indexOf('数量') : 0;
-            const iS = 12; 
-            
+            const iS = 12;
+
             lines.slice(1).forEach(cols => {
                 const track = String(cols[iT] || '').trim();
                 if(!track || track === "undefined") return;
-                dataStore.pddPrice.set(String(cols[iO]).trim(), (parseFloat(cols[iP])||0)/(parseInt(cols[iQ])||1));
                 if(!dataStore.pddMap.has(track)) dataStore.pddMap.set(track, []);
                 dataStore.pddMap.get(track).push({ oid: cols[iO], img: cols[iI], spec: cols[iS] });
             });
@@ -578,228 +569,65 @@
                 }
             });
         } else if(type === 'pur') {
-            // ⭐ 恢复：得物订单表(pur) 严格按列名 '货号' 查找，不强制改 E列
             lastPurLines = lines; lastPurHead = head; renderPur(lines, head);
-        } else if(type === 'profit') {
-            const iOid = head.indexOf('订单号'), iN = 13;
-            dataStore.profitList = []; let dwToPdd = new Map();
-            dataStore.jstMap.forEach((dwList, pdd) => dwList.forEach(dw => dwToPdd.set(dw, pdd)));
-            lines.slice(1).forEach(cols => {
-                if(!cols[iOid]) return;
-                const dw = String(cols[iOid]).trim(); const pdd = dwToPdd.get(dw) || "";
-                dataStore.profitList.push({ dw, pdd, inc: parseFloat(cols[iN])||0, cost: dataStore.pddPrice.get(pdd)||0 });
-            });
-            renderProfitTable();
-        } else if(type === 'aftersale') {
-            renderAfter(lines, head);
         } else if(type === 'pending_match') {
             dataStore.pendingMatchSkus.clear();
             lines.slice(1).forEach(cols => {
-                // ⭐ 仅修改：剩余待匹配表的货号列强制读取为 E列 (索引4)
+                // 剩余待匹配表的货号列强制读取为 E列 (索引4)
                 const skuE = String(cols[4] || '').trim();
                 if (skuE) {
-                    dataStore.pendingMatchSkus.set(skuE, (dataStore.pendingMatchSkus.get(skuE) || 0) + 1);
+                    const key = normalizeSku(skuE);
+                    const prev = dataStore.pendingMatchSkus.get(key) || { raw: skuE, count: 0 };
+                    prev.count += 1;
+                    dataStore.pendingMatchSkus.set(key, prev);
                 }
             });
-            highlightPendingSkus(); showToast(`✅ 待匹配库解析完成，发现 ${dataStore.pendingMatchSkus.size} 款货号库存（取自E列）`);
+            if (lastPurLines.length) renderPur(lastPurLines, lastPurHead);
+            showToast(`✅ 待匹配库解析完成，发现 ${dataStore.pendingMatchSkus.size} 款货号库存（取自E列）`);
         }
     }
 
-    // ===== 提成对账模块逻辑 =====
-    function handleCommissionExcel(input) {
-        const file = input.files[0];
-        if(!file) return;
-        
-        document.getElementById('comm-upload-status').innerText = "加载中...";
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            try {
-                const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                
-                returnDataMap.clear();
-                const returnSheetName = wb.SheetNames.find(name => name.includes('退货') || name.includes('退款'));
-                if (returnSheetName) {
-                    const returnLines = XLSX.utils.sheet_to_json(wb.Sheets[returnSheetName], { header: 1, defval: "" });
-                    const COL_OID = 0, COL_CA = 78;
-                    returnLines.slice(1).forEach(row => {
-                        const oid = String(row[COL_OID] || '').trim();
-                        if(oid) returnDataMap.set(row[COL_OID], parseFloat(row[COL_CA]) || 0);
-                    });
-                } else {
-                    showToast("⚠️ 未找到包含“退货/退款”的工作表，自动扣减将失效");
-                }
+    // ===== 快递匹配模块：多货号同款查询 =====
+    function renderMatchAliasQuery() {
+        const inputEl = document.getElementById('matchAliasQuery');
+        const resEl = document.getElementById('matchAliasResult');
+        if (!inputEl || !resEl) return;
+        const q = inputEl.value.trim().toUpperCase();
 
-                const salesLines = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
-                processCommissionData(salesLines);
-                
-                document.getElementById('comm-upload-status').innerText = `✅ 成功: 加载 ${commissionData.length} 条销售记录, ${returnDataMap.size} 条退货规则`;
-                document.getElementById('comm-details-card').style.display = 'block';
-            } catch(err) { 
-                showToast("文件解析错误，请检查Excel文件");
-            }
-        };
-        reader.readAsArrayBuffer(file);
-    }
+        if (!q) {
+            resEl.innerHTML = `<div style="font-size:0.85rem; color:var(--text-light);">当前已收录 <strong>${aliasGroups.length}</strong> 组同款货号，输入货号关键词即可查询。</div>`;
+            return;
+        }
 
-    function processCommissionData(lines) {
-        commissionData = [];
-        const COL_A = 0, COL_D = 3, COL_CF = 83; 
+        const matched = aliasGroups.filter(g =>
+            (g.name || '').toUpperCase().includes(q) ||
+            g.skus.some(s => normalizeSku(s).includes(q))
+        );
 
-        lines.slice(1).forEach((row, index) => {
-            const oid = String(row[COL_A] || '').trim();
-            if(!oid) return; 
+        if (!matched.length) {
+            resEl.innerHTML = `<div style="font-size:0.88rem; color:var(--text-light); padding:6px 0;">未找到包含「${escapeHtml(inputEl.value.trim())}」的同款货号记录</div>`;
+            return;
+        }
 
-            commissionData.push({
-                _id: index, oid: oid, sku: String(row[COL_D] || '').trim(),
-                isReturn: '否', income: parseFloat(row[COL_CF]) || 0,  
-                cost: 0, otherCost: 3, returnCost: 0, returnDeduction: 0, qty: 1,
-                selected: false, groupId: null
-            });
-        });
-        renderCommissionTable();
-    }
-
-    function renderCommissionTable() {
-        const filterStr = document.getElementById('commSkuFilter').value.trim().toUpperCase();
-        const tbody = document.getElementById('commBody');
-        tbody.innerHTML = '';
-        
-        let sumCost = 0, sumProfit = 0, sumQty = 0, sumIncome = 0;
-
-        commissionData.forEach((item) => {
-            if (filterStr && !item.sku.toUpperCase().includes(filterStr)) return;
-
-            const isRet = item.isReturn === '是';
-            const rawDeduction = item.returnDeduction === '?' ? 0 : Number(item.returnDeduction);
-            const actualDeduction = Math.abs(rawDeduction);
-            
-            const rowCost = Number(item.cost) + Number(item.otherCost) + Number(item.returnCost) + actualDeduction;
-            const rowProfit = Number(item.income) - rowCost;
-
-            sumCost += rowCost; sumProfit += rowProfit; sumQty += Number(item.qty); sumIncome += Number(item.income);
-
-            const groupBadge = item.groupId ? `<div style="display:inline-block; background:#E0E7FF; color:#4F46E5; padding:2px 6px; border-radius:4px; font-size:11px; margin-left:6px; font-weight:bold;">📦组${item.groupId}</div>` : '';
-            const tr = document.createElement('tr');
-            if (isRet) tr.className = 'row-return'; 
-            
-            tr.innerHTML = `
-                <td style="text-align: center;"><input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleCommissionSelect(${item._id}, this.checked)"></td>
-                <td style="font-size: 0.85rem;">${item.oid}${groupBadge}</td>
-                <td style="font-family: monospace; font-weight: bold;">${item.sku}</td>
-                <td><select class="table-select" style="padding: 6px; font-size: 0.85rem;" onchange="updateCommissionField(${item._id}, 'isReturn', this.value)"><option value="否" ${!isRet ? 'selected' : ''}>否</option><option value="是" ${isRet ? 'selected' : ''}>是</option></select></td>
-                <td><input type="number" class="table-input" value="${item.income}" onchange="updateCommissionField(${item._id}, 'income', this.value)"></td>
-                <td>
-                    <div style="display: flex; gap: 4px; align-items: center;">
-                        <input type="number" class="table-input" value="${item.cost}" onchange="updateCommissionField(${item._id}, 'cost', this.value)">
-                        <button class="btn-outline" style="padding: 4px 6px; font-size: 14px; cursor: pointer;" onclick="calcMultiCost(${item._id}, ${item.qty})" title="多单计算">🧮</button>
+        resEl.innerHTML = matched.map(g => `
+            <div class="alias-query-item">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <div style="font-weight:700; color:var(--text);">
+                        📦 ${escapeHtml(g.name)} <span class="group-badge">共 ${g.skus.length} 个同款货号</span>
                     </div>
-                </td>
-                <td><input type="number" class="table-input" value="${item.otherCost}" onchange="updateCommissionField(${item._id}, 'otherCost', this.value)"></td>
-                <td><input type="number" class="table-input" value="${item.returnCost}" onchange="updateCommissionField(${item._id}, 'returnCost', this.value)"></td>
-                <td><input type="text" class="table-input" value="${item.returnDeduction}" placeholder="0" style="${item.returnDeduction === '?' ? 'color: var(--danger); font-weight: bold; background: var(--danger-light); text-align: center;' : ''}" onchange="updateCommissionField(${item._id}, 'returnDeduction', this.value)"></td>
-                <td><input type="number" class="table-input" value="${item.qty}" min="1" onchange="updateCommissionField(${item._id}, 'qty', this.value)"></td>
-                <td style="font-weight: bold; color: ${rowProfit < 0 ? 'var(--danger)' : 'var(--success)'};">¥${rowProfit.toFixed(2)}</td>
-            `;
-            tbody.appendChild(tr);
-        });
-
-        document.getElementById('comm-stat-income').innerText = '¥' + sumIncome.toFixed(2);
-        document.getElementById('comm-stat-cost').innerText = '¥' + sumCost.toFixed(2);
-        document.getElementById('comm-stat-profit').innerText = '¥' + sumProfit.toFixed(2);
-        document.getElementById('comm-stat-qty').innerText = sumQty;
-        document.getElementById('comm-stat-commission').innerText = '¥' + (sumProfit > 0 ? sumProfit * 0.2 : 0).toFixed(2);
+                    <button class="btn-copy-modern" onclick="copyText('${escapeHtml(g.skus.join(','))}', '同款全部货号', this)">📋 复制全部货号</button>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    ${g.skus.map(s => {
+                        const isHit = normalizeSku(s).includes(q);
+                        return `<button class="alias-query-sku-btn ${isHit ? 'hit' : ''}" onclick="copyText('${escapeHtml(s)}', '货号', this)" title="点击复制">${escapeHtml(s)}</button>`;
+                    }).join('')}
+                </div>
+            </div>
+        `).join('');
     }
 
-    function updateCommissionField(id, field, value) {
-        const item = commissionData.find(d => d._id === id);
-        if(!item) return;
-
-        if (field === 'cost' && item.groupId) {
-            const totalGroupCost = value === '' ? 0 : parseFloat(value) || 0;
-            const groupItems = commissionData.filter(d => d.groupId === item.groupId);
-            const totalQty = groupItems.reduce((sum, d) => sum + Number(d.qty), 0);
-            const singleCost = totalQty > 0 ? (totalGroupCost / totalQty) : 0;
-            groupItems.forEach(d => { d.cost = singleCost.toFixed(2); });
-            showToast(`🧮 [组${item.groupId}] 总成本 ¥${totalGroupCost} 已平摊至 ${totalQty} 件商品`);
-            renderCommissionTable(); return;
-        }
-
-        if (field === 'isReturn') {
-            item.isReturn = value;
-            if (value === '是') {
-                item.cost = 0; item.returnCost = 5.05;
-                if (typeof returnDataMap !== 'undefined' && returnDataMap.has(item.oid)) {
-                    item.returnDeduction = returnDataMap.get(item.oid);
-                } else { item.returnDeduction = '?'; }
-            } else {
-                item.returnCost = 0; item.returnDeduction = 0;
-            }
-        } else {
-            if (value === '?') item[field] = '?';
-            else item[field] = value === '' ? 0 : parseFloat(value) || 0;
-        }
-        renderCommissionTable();
-    }
-
-    window.calcMultiCost = function(id, qty) {
-        const input = prompt(`🧮 多单成本计算\n\n请输入该批订单的总成本(支持算式，如 150 或 50*3+10)\n将自动除以数量(${qty})填入：`);
-        if (!input) return;
-        try {
-            const exp = input.replace(/（/g, '(').replace(/）/g, ')').replace(/＋/g, '+').replace(/－/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
-            if (!/^[\d\.\+\-\*\/\(\) ]+$/.test(exp)) return showToast("❌ 输入包含无效字符");
-            const total = new Function('return ' + exp)();
-            if (isNaN(total) || total === null) throw new Error();
-            updateCommissionField(id, 'cost', (total / (qty || 1)).toFixed(2));
-            showToast("✅ 计算成功");
-        } catch (e) { showToast("❌ 计算格式错误"); }
-    };
-
-    function toggleCommissionSelect(id, checked) { const item = commissionData.find(d => d._id === id); if(item) item.selected = checked; }
-    function toggleAllCommissionSelect(checked) {
-        const filterStr = document.getElementById('commSkuFilter').value.trim().toUpperCase();
-        commissionData.forEach(item => { if (!filterStr || item.sku.toUpperCase().includes(filterStr)) item.selected = checked; });
-        renderCommissionTable();
-    }
-
-    function markAsSharedGroup() {
-        const selectedItems = commissionData.filter(d => d.selected);
-        if (selectedItems.length < 2) return showToast("⚠️ 请至少勾选2个订单进行合并");
-        const gId = groupCounter++;
-        selectedItems.forEach(item => { item.groupId = gId; item.selected = false; });
-        document.getElementById('commSelectAll').checked = false;
-        renderCommissionTable(); showToast(`✅ 已合并为 [📦组${gId}]`);
-    }
-
-    function clearSharedGroup() {
-        const selectedItems = commissionData.filter(d => d.selected);
-        if (selectedItems.length === 0) return showToast("⚠️ 请先勾选要解除的订单");
-        selectedItems.forEach(item => { item.groupId = null; item.selected = false; });
-        document.getElementById('commSelectAll').checked = false;
-        renderCommissionTable(); showToast(`✅ 已解除共用标记`);
-    }
-
-    function copyFilteredCommissionOids() {
-        const filterStr = document.getElementById('commSkuFilter').value.trim().toUpperCase();
-        const oidsToCopy = commissionData.filter(item => !filterStr || item.sku.toUpperCase().includes(filterStr)).map(item => item.oid);
-        if (oidsToCopy.length === 0) return showToast("没有找到可复制的订单号");
-        window.copyText(oidsToCopy.join(','), `共 ${oidsToCopy.length} 个订单号`);
-    }
-
-    function exportCommissionData() {
-        if (commissionData.length === 0) return showToast("❌ 没有数据可导出");
-        const exportArr = commissionData.map(item => {
-            const actualDeduction = Math.abs(item.returnDeduction === '?' ? 0 : Number(item.returnDeduction));
-            const rowCost = Number(item.cost) + Number(item.otherCost) + Number(item.returnCost) + actualDeduction;
-            return {
-                "批次标记": item.groupId ? `组${item.groupId}` : '-', "订单号": item.oid, "货号": item.sku, "是否退货": item.isReturn,
-                "收入": item.income, "成本": item.cost, "其他成本": item.otherCost, "退货成本": item.returnCost, "退货扣减": item.returnDeduction, "数量": item.qty, "单行利润": (Number(item.income) - rowCost).toFixed(2)
-            };
-        });
-        const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportArr), "提成明细");
-        XLSX.writeFile(wb, `提成明细报表_${new Date().toLocaleDateString()}.xlsx`);
-    }
-
-    // ===== 原有交互与事件绑定 =====
+    // ===== 快递匹配交互 =====
     document.getElementById('scanIn').addEventListener('keypress', function(e) {
         if(e.key === 'Enter') {
             const track = this.value.trim(); const items = dataStore.pddMap.get(track);
@@ -863,22 +691,50 @@
         XLSX.writeFile(wb, `快递匹配存档_${df || '全部'}.xlsx`);
     }
 
-    // ===== 采购汇总模块的解析与渲染逻辑 =====
+    // ===== 采购汇总模块（含多货号同款合并） =====
+    function reRenderPur() {
+        if (lastPurLines.length) renderPur(lastPurLines, lastPurHead);
+    }
+
     function renderPur(lines, head) {
         const iA = head.indexOf('货号');
+        if (iA === -1) return showToast('❌ 未在得物表中找到“货号”列');
         const iO = head.indexOf('订单号') > -1 ? head.indexOf('订单号') : 0;
-        // 固定列位置（与得物导出表结构一致）
         const iM = 12, iN = 13, iI = 8, iZ = 25, iBD = 55;
         const priceMap = JSON.parse(localStorage.getItem(PURCHASE_PRICE_KEY) || '{}');
-        const gs = new Map();
+        const mergeEnabled = document.getElementById('mergeAliasToggle')?.checked ?? true;
+
+        const bucketMap = new Map();
+        let totalOrderCount = 0;
 
         lines.slice(1).forEach(c => {
             if (!c[iA]) return;
-            const sku = String(c[iA]).trim();
-            if (!gs.has(sku)) gs.set(sku, []);
+            const rawSku = String(c[iA]).trim();
+            const normSku = normalizeSku(rawSku);
             const oid = String(c[iO] || '').trim();
-            gs.get(sku).push({
+            if (!oid) return;
+            totalOrderCount++;
+
+            const group = mergeEnabled ? getSkuGroup(rawSku) : null;
+            const bucketKey = group ? ('GRP_' + group.id) : ('SKU_' + normSku);
+
+            if (!bucketMap.has(bucketKey)) {
+                bucketMap.set(bucketKey, {
+                    key: bucketKey,
+                    title: group ? (group.name || group.skus[0]) : rawSku,
+                    isGroup: !!group,
+                    groupId: group ? group.id : '',
+                    allGroupSkus: group ? [...group.skus] : [rawSku],
+                    activeSkuCounts: new Map(),
+                    orders: []
+                });
+            }
+
+            const bucket = bucketMap.get(bucketKey);
+            bucket.activeSkuCounts.set(rawSku, (bucket.activeSkuCounts.get(rawSku) || 0) + 1);
+            bucket.orders.push({
                 oid,
+                sku: rawSku,
                 money: c[iM],
                 priceN: c[iN],
                 specInfo: String(c[iI] || '-').trim(),
@@ -887,26 +743,58 @@
             });
         });
 
-        const sortedSkus = Array.from(gs.entries()).sort((a, b) => b[1].length - a[1].length);
+        const sortedBuckets = Array.from(bucketMap.values()).sort((a, b) => b.orders.length - a.orders.length);
         const area = document.getElementById('purResultArea');
         area.innerHTML = '';
 
-        // 特殊地区关键词
+        const mergedCardCount = sortedBuckets.filter(b => b.isGroup && b.activeSkuCounts.size > 1).length;
+        const summaryEl = document.getElementById('purSummaryInfo');
+        if (summaryEl) {
+            summaryEl.textContent = `共 ${totalOrderCount} 单 → 汇总为 ${sortedBuckets.length} 个款式卡片` +
+                (mergedCardCount ? `（其中 ${mergedCardCount} 组触发多货号合并）` : '');
+        }
+
         const regionRegex = /上海|新疆|西藏|甘肃|内蒙古|青海|宁夏/;
 
-        sortedSkus.forEach(([sku, orders]) => {
-            const count = orders.length;
-            const isPurchased = purchasedSkus.has(sku);
-            const links = getPurchaseLinks(sku);
+        sortedBuckets.forEach(bucket => {
+            const count = bucket.orders.length;
+            const isPurchased = purchasedKeys.has(bucket.key);
+            const links = getGroupPurchaseLinks(bucket.allGroupSkus);
             const linksHtml = links.length
                 ? `<div class="purchase-link-list">${links.map((x, i) => `<a class="purchase-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">采购链接${i + 1}</a>`).join('')}</div>`
                 : `<span style="color:var(--text-light);font-size:.82rem;">暂无采购链接</span>`;
 
+            let subSkuHtml = '';
+            if (bucket.isGroup) {
+                const tags = bucket.allGroupSkus.map(s => {
+                    let todayCnt = 0;
+                    bucket.activeSkuCounts.forEach((v, k) => {
+                        if (normalizeSku(k) === normalizeSku(s)) todayCnt += v;
+                    });
+                    return `<span class="sub-sku-tag ${todayCnt > 0 ? 'active-order' : ''}">${escapeHtml(s)}${todayCnt > 0 ? ` (${todayCnt}单)` : ''}</span>`;
+                }).join('');
+                subSkuHtml = `<div class="sub-sku-list">${tags}</div>`;
+            }
+
+            let pendingHits = [];
+            let pendingTotal = 0;
+            if (dataStore.pendingMatchSkus.size > 0) {
+                const checkedNorms = new Set();
+                bucket.allGroupSkus.forEach(s => {
+                    const n = normalizeSku(s);
+                    if (checkedNorms.has(n)) return;
+                    checkedNorms.add(n);
+                    if (dataStore.pendingMatchSkus.has(n)) {
+                        const hit = dataStore.pendingMatchSkus.get(n);
+                        pendingHits.push(`${hit.raw}: ${hit.count}件`);
+                        pendingTotal += hit.count;
+                    }
+                });
+            }
+
             let ordersHtml = '';
-            orders.forEach(o => {
-                // 换新识别：仅匹配「换新」
+            bucket.orders.forEach(o => {
                 const isExchange = /换新/.test(o.bdText);
-                // 特殊地区：匹配后显示Z列实际内容
                 const regionMatch = o.zText.match(regionRegex);
                 const isSpecialRegion = !!regionMatch;
                 const regionLabel = isSpecialRegion ? (o.zText || regionMatch[0]) : '';
@@ -915,11 +803,14 @@
                 if (isSpecialRegion) nodeClass += ' purchase-order-shanghai';
                 if (isExchange) nodeClass += ' purchase-order-exchange';
 
-                const key = o.oid + '|' + sku;
+                const key = o.oid + '|' + o.sku;
                 const displayPrice = priceMap[key] !== undefined ? priceMap[key] : o.priceN;
 
                 ordersHtml += `<div class="single-order-node ${nodeClass}" data-oid="${escapeHtml(o.oid)}" style="display:inline-block;border:1px solid #E2E8F0;background:#F8FAFC;border-radius:8px;padding:8px 10px;margin-right:8px;margin-bottom:8px;text-align:left;vertical-align:top;min-width:250px;">
-                    <div class="oid-text" style="font-weight:700;color:var(--text);">${escapeHtml(o.oid)}</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+                        <span class="oid-text" style="font-weight:700;color:var(--text);">${escapeHtml(o.oid)}</span>
+                        ${bucket.isGroup ? `<span class="order-sku-mini">${escapeHtml(o.sku)}</span>` : ''}
+                    </div>
                     <div style="font-size:.75rem;color:var(--primary);font-weight:600;background:var(--primary-light);padding:2px 6px;border-radius:4px;margin-top:4px;display:inline-block;">规格: ${escapeHtml(o.specInfo)}</div>
                     <div class="order-price">¥${escapeHtml(displayPrice || '0')}</div>
                     ${isSpecialRegion ? `<div class="shanghai-alert">⚠️ ${escapeHtml(regionLabel)}</div>` : ''}
@@ -927,19 +818,27 @@
                 </div>`;
             });
 
-            area.innerHTML += `<div class="res-item card pur-card ${isPurchased ? 'is-purchased' : ''}" data-sku="${escapeHtml(sku)}">
+            const pendingBorderStyle = (pendingTotal > 0 && !isPurchased)
+                ? 'border:2px solid var(--warning);background-color:#FFFAF0;'
+                : '';
+            const primarySkuForCopy = bucket.allGroupSkus[0];
+
+            area.innerHTML += `<div class="res-item card pur-card ${isPurchased ? 'is-purchased' : ''}" data-key="${escapeHtml(bucket.key)}" data-count="${count}" style="${pendingBorderStyle}">
                 <div class="pur-header">
-                    <div style="min-width:0">
-                        <div class="pur-sku-title">📦 ${escapeHtml(sku)}
+                    <div style="min-width:0;flex:1;">
+                        <div class="pur-sku-title">📦 ${escapeHtml(bucket.title)}
                             <span class="count-badge" style="background:var(--primary-light);color:var(--primary-dark);padding:4px 10px;border-radius:6px;font-size:.85rem;font-weight:700">${count} 单</span>
-                            <button class="purchase-edit-btn" onclick="openPurchaseForm('${encodeURIComponent(sku)}')">✏️ 修改采购链接</button>
+                            ${bucket.isGroup ? `<span class="group-badge">🔗 同款组 (${bucket.allGroupSkus.length}个货号)</span>` : ''}
+                            <button class="purchase-edit-btn" onclick="openPurchaseForm('${encodeURIComponent(primarySkuForCopy)}')">✏️ 修改采购链接</button>
+                            <button class="purchase-edit-btn" onclick="${bucket.isGroup ? `editAliasGroup('${bucket.groupId}')` : `quickBindSku('${encodeURIComponent(bucket.title)}')`}">${bucket.isGroup ? '🔗 编辑同款组' : '🔗 绑定同款货号'}</button>
                         </div>
-                        <div style="margin-top:5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                        ${subSkuHtml}
+                        <div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                             <strong style="font-size:.82rem;color:var(--text-light)">采购链接：</strong>${linksHtml}
                         </div>
                     </div>
                     <label class="custom-checkbox">
-                        <input type="checkbox" ${isPurchased ? 'checked' : ''} onchange="togglePurchased('${escapeHtml(sku)}',this.checked)">
+                        <input type="checkbox" ${isPurchased ? 'checked' : ''} onchange="togglePurchased('${escapeHtml(bucket.key)}',this.checked)">
                         <div class="chk-box"></div>
                         <span class="chk-label">已完成采购</span>
                     </label>
@@ -950,72 +849,205 @@
                         <div style="margin-top:8px">${ordersHtml}</div>
                     </div>
                     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-                        <button class="btn-copy-modern" onclick="copyText('${escapeHtml(sku)}','货号',this)">📋 复制货号</button>
-                        <button class="btn-copy-modern" onclick="copyOriginalListOnly(this,'${escapeHtml(sku)}')">📋 复制该货号单号</button>
+                        <button class="btn-copy-modern" onclick="copyText('${escapeHtml(primarySkuForCopy)}','主货号',this)">📋 复制货号</button>
+                        <button class="btn-copy-modern" onclick="copyOriginalListOnly(this,'${escapeHtml(bucket.title)}')">📋 复制本卡全部单号</button>
                     </div>
+                    ${pendingTotal > 0 ? `<div class="pending-stock-badge" style="margin-top:12px;display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;background:var(--warning);color:white;padding:6px 14px;border-radius:6px;font-size:0.85rem;font-weight:bold;box-shadow:0 2px 4px rgba(245,158,11,0.3);">⚠️ 仓库剩余待匹配有同款库存 (共 ${pendingTotal} 件) → ${escapeHtml(pendingHits.join(' / '))}</div>` : ''}
                 </div>
             </div>`;
         });
-        highlightPendingSkus();
     }
 
+    // ===== 多货号同款组管理弹窗 =====
+    function openAliasModal() {
+        document.getElementById('aliasModal').style.display = 'flex';
+        renderAliasTable();
+    }
+    function closeAliasModal() {
+        document.getElementById('aliasModal').style.display = 'none';
+        resetAliasForm();
+    }
+    function resetAliasForm() {
+        editingAliasId = '';
+        document.getElementById('aliasFormTitle').textContent = '➕ 新增同款货号组';
+        document.getElementById('aliasGroupName').value = '';
+        document.getElementById('aliasSkuInput').value = '';
+        document.getElementById('cancelEditAliasBtn').style.display = 'none';
+    }
+    function quickBindSku(encodedSku) {
+        const sku = decodeURIComponent(encodedSku);
+        resetAliasForm();
+        document.getElementById('aliasGroupName').value = sku;
+        document.getElementById('aliasSkuInput').value = sku + '\n';
+        openAliasModal();
+        setTimeout(() => document.getElementById('aliasSkuInput').focus(), 80);
+    }
+    function editAliasGroup(id) {
+        const g = aliasGroups.find(x => x.id === id);
+        if (!g) return;
+        editingAliasId = id;
+        document.getElementById('aliasFormTitle').textContent = '✏️ 编辑同款货号组';
+        document.getElementById('aliasGroupName').value = g.name || '';
+        document.getElementById('aliasSkuInput').value = g.skus.join('\n');
+        document.getElementById('cancelEditAliasBtn').style.display = 'inline-flex';
+        openAliasModal();
+    }
+    function saveAliasGroup() {
+        const nameInput = document.getElementById('aliasGroupName').value.trim();
+        const rawText = document.getElementById('aliasSkuInput').value;
+        const rawSkus = rawText.split(/[\n,，;；\s]+/).map(s => s.trim()).filter(Boolean);
+        const uniqueSkus = [];
+        const seen = new Set();
+        rawSkus.forEach(s => {
+            const n = normalizeSku(s);
+            if (!seen.has(n)) { seen.add(n); uniqueSkus.push(s); }
+        });
+
+        if (uniqueSkus.length < 2) return showToast('⚠️ 请至少输入 2 个不同的货号组成同款');
+
+        for (const s of uniqueSkus) {
+            const conflict = aliasGroups.find(g => g.id !== editingAliasId && g.skus.some(x => normalizeSku(x) === normalizeSku(s)));
+            if (conflict) return showToast(`❌ 货号 ${s} 已存在于同款组【${conflict.name}】中，请先去原组编辑`);
+        }
+
+        const finalName = nameInput || uniqueSkus[0];
+        if (editingAliasId) {
+            const target = aliasGroups.find(g => g.id === editingAliasId);
+            if (target) { target.name = finalName; target.skus = uniqueSkus; }
+            showToast('✅ 同款货号组已更新');
+        } else {
+            aliasGroups.unshift({ id: 'G_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: finalName, skus: uniqueSkus });
+            showToast('✅ 新增同款货号组成功');
+        }
+        saveAliasGroupsToLocal();
+        resetAliasForm();
+        renderAliasTable();
+        reRenderPur();
+    }
+    function deleteAliasGroup(id) {
+        if (!confirm('确认删除这个同款货号组吗？')) return;
+        aliasGroups = aliasGroups.filter(g => g.id !== id);
+        saveAliasGroupsToLocal();
+        renderAliasTable();
+        reRenderPur();
+        showToast('✅ 已删除同款组');
+    }
+    function renderAliasTable() {
+        const tbody = document.getElementById('aliasTableBody');
+        if (!tbody) return;
+        const q = (document.getElementById('aliasSearch')?.value || '').trim().toLowerCase();
+        const list = aliasGroups.filter(g => !q || (g.name || '').toLowerCase().includes(q) || g.skus.some(s => s.toLowerCase().includes(q)));
+        if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-light);padding:24px;">暂无同款货号组，请在上方添加</td></tr>';
+            return;
+        }
+        tbody.innerHTML = list.map(g => `
+            <tr>
+                <td style="font-weight:700;">${escapeHtml(g.name)}</td>
+                <td><div style="display:flex;flex-wrap:wrap;gap:6px;">${g.skus.map(s => `<span class="sub-sku-tag">${escapeHtml(s)}</span>`).join('')}</div></td>
+                <td>
+                    <button class="btn-outline" style="padding:4px 8px;font-size:0.78rem;" onclick="editAliasGroup('${g.id}')">✏️ 编辑</button>
+                    <button class="btn-outline" style="padding:4px 8px;font-size:0.78rem;color:var(--danger);" onclick="deleteAliasGroup('${g.id}')">🗑️ 删除</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+    function exportAliasExcel() {
+        if (!aliasGroups.length) return showToast('❌ 暂无规则可导出');
+        const rows = aliasGroups.map((g, i) => ({ '序号': i + 1, '同款名称': g.name, '关联货号(逗号分隔)': g.skus.join(',') }));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), '多货号同款映射');
+        XLSX.writeFile(wb, `多货号同款映射_${new Date().toLocaleDateString()}.xlsx`);
+        showToast(`✅ 已导出 ${rows.length} 组规则`);
+    }
+    function importAliasExcel(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                const lines = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+                let added = 0;
+                lines.slice(1).forEach(cols => {
+                    let name = '', skus = [];
+                    if (cols.length >= 3 && /[,，\s]/.test(String(cols[2]))) {
+                        name = String(cols[1] || '').trim();
+                        skus = String(cols[2]).split(/[\n,，;；\s]+/).map(s => s.trim()).filter(Boolean);
+                    } else {
+                        name = String(cols[0] || '').trim();
+                        skus = cols.slice(1).join(',').split(/[\n,，;；\s]+/).map(s => s.trim()).filter(Boolean);
+                    }
+                    const uniq = [...new Set(skus)];
+                    if (uniq.length < 2) return;
+                    if (!uniq.some(s => getSkuGroup(s))) {
+                        aliasGroups.unshift({ id: 'G_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: name || uniq[0], skus: uniq });
+                        added++;
+                    }
+                });
+                saveAliasGroupsToLocal();
+                renderAliasTable();
+                reRenderPur();
+                showToast(`✅ 成功导入 ${added} 组新同款规则`);
+            } catch (err) {
+                showToast('❌ 导入失败，请检查文件格式');
+            }
+            input.value = '';
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    // ===== 采购管理（链接库） =====
     function openPurchaseForm(encodedSku='', editId=''){
-        const modal=document.getElementById('purchase-form-modal');
-        if(!modal)return;
-        const sku=encodedSku?decodeURIComponent(encodedSku):'';
-        const skuLinks=sku?getPurchaseLinks(sku):[];
-        const item=editId?purchaseLinks.find(v=>v.id===editId):(skuLinks.length===1?skuLinks[0]:null);
-        document.getElementById('purchase-form-title').textContent=item?'修改采购链接':'新增采购链接';
-        document.getElementById('pfSku').value=item?.sku||sku;
-        document.getElementById('pfLink').value=item?.url||'';
-        document.getElementById('pfRemark').value=item?.remark||'';
-        modal.dataset.editId=item?.id||'';
-        modal.style.display='flex';
-        setTimeout(()=>document.getElementById('pfSku').focus(),50);
+        const modal = document.getElementById('purchase-form-modal');
+        if(!modal) return;
+        const sku = encodedSku ? decodeURIComponent(encodedSku) : '';
+        const skuLinks = sku ? getPurchaseLinks(sku) : [];
+        const item = editId ? purchaseLinks.find(v => v.id === editId) : (skuLinks.length === 1 ? skuLinks[0] : null);
+        document.getElementById('purchase-form-title').textContent = item ? '修改采购链接' : '新增采购链接';
+        document.getElementById('pfSku').value = item?.sku || sku;
+        document.getElementById('pfLink').value = item?.url || '';
+        document.getElementById('pfRemark').value = item?.remark || '';
+        modal.dataset.editId = item?.id || '';
+        modal.style.display = 'flex';
+        setTimeout(() => document.getElementById('pfSku').focus(), 50);
     }
     function closePurchaseForm(){
-        const modal=document.getElementById('purchase-form-modal');
-        if(modal)modal.style.display='none';
+        const modal = document.getElementById('purchase-form-modal');
+        if(modal) modal.style.display = 'none';
     }
     function submitPurchaseForm(){
-        const modal=document.getElementById('purchase-form-modal');
-        const sku=document.getElementById('pfSku').value.trim();
-        const url=normalizePurchaseUrl(document.getElementById('pfLink').value);
-        const remark=document.getElementById('pfRemark').value.trim();
-        const editId=modal?.dataset.editId||'';
-        if(!sku||!url)return showToast('❌ 得物货号和拼多多链接均不能为空');
+        const modal = document.getElementById('purchase-form-modal');
+        const sku = document.getElementById('pfSku').value.trim();
+        const url = normalizePurchaseUrl(document.getElementById('pfLink').value);
+        const remark = document.getElementById('pfRemark').value.trim();
+        const editId = modal?.dataset.editId || '';
+        if(!sku || !url) return showToast('❌ 得物货号和拼多多链接均不能为空');
         if(editId){
-            const item=purchaseLinks.find(v=>v.id===editId);
-            if(item){item.sku=sku;item.url=url;item.remark=remark;}
+            const item = purchaseLinks.find(v => v.id === editId);
+            if(item){ item.sku = sku; item.url = url; item.remark = remark; }
             showToast('✅ 采购链接已修改');
         }else{
-            purchaseLinks.push({id:Date.now()+'_'+Math.random().toString(36).slice(2),sku,url,remark});
+            purchaseLinks.push({ id: Date.now() + '_' + Math.random().toString(36).slice(2), sku, url, remark });
             showToast('✅ 采购链接已保存');
         }
-        savePurchaseLinks();closePurchaseForm();renderPurchaseManagement();
-        if(lastPurLines.length)renderPur(lastPurLines,lastPurHead);
+        savePurchaseLinks(); closePurchaseForm(); renderPurchaseManagement();
+        if(lastPurLines.length) renderPur(lastPurLines, lastPurHead);
     }
     function renderPurchaseManagement(){
-        const body=document.getElementById('pmBody');if(!body)return;
-        const q=(document.getElementById('pmSearch')?.value||'').trim().toLowerCase();
-        const arr=purchaseLinks.filter(x=>!q||x.sku.toLowerCase().includes(q)||x.url.toLowerCase().includes(q)||(x.remark||'').toLowerCase().includes(q));
-        body.innerHTML=arr.length?arr.map(x=>`<tr><td style="font-family:monospace;font-weight:700">${escapeHtml(x.sku)}</td><td><a class="purchase-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.url)}</a></td><td>${escapeHtml(x.remark||'-')}</td><td><button class="btn-outline" onclick="openPurchaseForm('','${x.id}')">✏️ 修改</button> <button class="btn-outline" style="color:var(--danger)" onclick="deletePurchaseLink('${x.id}')">🗑️ 删除</button></td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--text-light);padding:30px">暂无采购链接</td></tr>';
+        const body = document.getElementById('pmBody'); if(!body) return;
+        const q = (document.getElementById('pmSearch')?.value || '').trim().toLowerCase();
+        const arr = purchaseLinks.filter(x => !q || x.sku.toLowerCase().includes(q) || x.url.toLowerCase().includes(q) || (x.remark || '').toLowerCase().includes(q));
+        body.innerHTML = arr.length ? arr.map(x => `<tr><td style="font-family:monospace;font-weight:700">${escapeHtml(x.sku)}</td><td><a class="purchase-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.url)}</a></td><td>${escapeHtml(x.remark || '-')}</td><td><button class="btn-outline" onclick="openPurchaseForm('','${x.id}')">✏️ 修改</button> <button class="btn-outline" style="color:var(--danger)" onclick="deletePurchaseLink('${x.id}')">🗑️ 删除</button></td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text-light);padding:30px">暂无采购链接</td></tr>';
     }
     function deletePurchaseLink(id){
-        if(!confirm('确认删除这条采购链接吗？'))return;
-        purchaseLinks=purchaseLinks.filter(x=>x.id!==id);savePurchaseLinks();renderPurchaseManagement();
-        if(lastPurLines.length)renderPur(lastPurLines,lastPurHead);showToast('✅ 已删除');
+        if(!confirm('确认删除这条采购链接吗？')) return;
+        purchaseLinks = purchaseLinks.filter(x => x.id !== id); savePurchaseLinks(); renderPurchaseManagement();
+        if(lastPurLines.length) renderPur(lastPurLines, lastPurHead); showToast('✅ 已删除');
     }
-
-    // ===== 新增：导出采购链接表 =====
     function exportPurchaseLinks(){
         if(purchaseLinks.length === 0) return showToast('❌ 没有采购链接可导出');
-        const exportArr = purchaseLinks.map((x, i) => ({
-            '序号': i + 1,
-            '得物货号': x.sku,
-            '拼多多链接': x.url,
-            '备注': x.remark || ''
-        }));
+        const exportArr = purchaseLinks.map((x, i) => ({ '序号': i + 1, '得物货号': x.sku, '拼多多链接': x.url, '备注': x.remark || '' }));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportArr), '采购链接库');
         XLSX.writeFile(wb, `采购链接库_${new Date().toLocaleDateString()}.xlsx`);
@@ -1026,25 +1058,11 @@
         const card = btn.closest('.pur-card');
         const oids = [];
         card.querySelectorAll('.oid-text').forEach(el => oids.push(el.textContent.trim()));
-        window.copyText(oids.join(', '), `货号 ${sku} 的所有订单号`, btn);
+        window.copyText(oids.join(', '), `${sku} 的所有订单号`, btn);
     };
 
-    window.highlightPendingSkus = function() {
-        if(dataStore.pendingMatchSkus.size === 0) return;
-        document.querySelectorAll('#purResultArea .res-item').forEach(card => {
-            const sku = card.getAttribute('data-sku'); card.querySelector('.pending-stock-badge')?.remove();
-            if (dataStore.pendingMatchSkus.has(sku)) {
-                if(!card.classList.contains('is-purchased')) { card.style.border = '2px solid var(--warning)'; card.style.backgroundColor = '#FFFAF0'; }
-                const badge = document.createElement('div'); badge.className = 'pending-stock-badge';
-                badge.style.cssText = 'margin-top:12px; display:inline-flex; align-items:center; background:var(--warning); color:white; padding:6px 14px; border-radius:6px; font-size:0.85rem; font-weight:bold; box-shadow:0 2px 4px rgba(245,158,11,0.3); animation: fadeIn 0.5s;';
-                badge.innerHTML = `⚠️ 仓库剩余待匹配有此货号 (${dataStore.pendingMatchSkus.get(sku)} 件)`;
-                card.querySelector('.pur-body').appendChild(badge);
-            }
-        });
-    }
-
-    function togglePurchased(sku, checked) {
-        checked ? purchasedSkus.add(sku) : purchasedSkus.delete(sku); showToast(checked ? '✅ 已标记为已完成采购' : '标记已取消');
+    function togglePurchased(key, checked) {
+        checked ? purchasedKeys.add(key) : purchasedKeys.delete(key); showToast(checked ? '✅ 已标记为已完成采购' : '标记已取消');
         if (lastPurLines.length > 0) renderPur(lastPurLines, lastPurHead);
     }
 
@@ -1052,77 +1070,24 @@
         const singleOids = [];
         let skippedCount = 0;
 
-        document.querySelectorAll('#purResultArea .res-item').forEach(card => {
-            if (card.classList.contains('is-purchased')) {
-                skippedCount++;
-                return; 
-            }
-            
-            if (card.querySelector('.count-badge')?.textContent.includes('1 单')) {
+        document.querySelectorAll('#purResultArea .pur-card').forEach(card => {
+            if (card.classList.contains('is-purchased')) { skippedCount++; return; }
+            if (card.getAttribute('data-count') === '1') {
                 const oidEl = card.querySelector('.oid-text');
-                if (oidEl) {
-                    singleOids.push(oidEl.textContent.trim());
-                }
+                if (oidEl) singleOids.push(oidEl.textContent.trim());
             }
         });
 
         if (singleOids.length === 0) {
             return showToast(skippedCount > 0 ? "⚠️ 未采购的货号中没有找到单件订单" : "❌ 没有找到单件订单");
         }
-        
+
         let toastMsg = `共 ${singleOids.length} 个未采购的单件单号`;
         if (skippedCount > 0) toastMsg += ` (已自动过滤已采购项)`;
-        
         window.copyText(singleOids.join(','), toastMsg);
     }
 
-    function renderProfitTable() {
-        const tbody = document.getElementById('profitBody'); tbody.innerHTML = '';
-        let totalInc = 0, totalCost = 0;
-        dataStore.profitList.forEach((item, idx) => {
-            const profit = item.inc - item.cost; totalInc += item.inc; totalCost += item.cost;
-            tbody.innerHTML += `<tr>
-                <td>${item.dw}</td>
-                <td><input type="text" value="${item.pdd || ''}" style="width:100%; padding:8px 12px; border:2px solid var(--border); border-radius:10px;" onchange="updateProfitRow(${idx}, 'pdd', this.value)"></td>
-                <td><input type="number" value="${item.inc.toFixed(2)}" style="width:100px; padding:8px 12px; border:2px solid var(--border); border-radius:10px;" onchange="updateProfitRow(${idx}, 'inc', this.value)"></td>
-                <td><input type="number" value="${item.cost.toFixed(2)}" style="width:100px; padding:8px 12px; border:2px solid var(--border); border-radius:10px;" onchange="updateProfitRow(${idx}, 'cost', this.value)"></td>
-                <td style="font-weight:bold; color:${profit < 0 ? 'red' : 'green'}">¥${profit.toFixed(2)}</td>
-                <td>${item.inc ? ((profit / item.inc) * 100).toFixed(2) + '%' : '0%'}</td>
-            </tr>`;
-        });
-        document.getElementById('stat-inc').innerText = '¥' + totalInc.toFixed(2); document.getElementById('stat-cost').innerText = '¥' + totalCost.toFixed(2);
-        document.getElementById('stat-profit').innerText = '¥' + (totalInc - totalCost).toFixed(2); document.getElementById('stat-count').innerText = dataStore.profitList.length;
-        document.getElementById('profitTableArea').style.display = 'block';
-    }
-
-    window.updateProfitRow = function(idx, field, val) {
-        if(field === 'pdd') dataStore.profitList[idx].pdd = val;
-        if(field === 'inc') dataStore.profitList[idx].inc = parseFloat(val) || 0;
-        if(field === 'cost') dataStore.profitList[idx].cost = parseFloat(val) || 0;
-        renderProfitTable();
-    };
-
-    function renderAfter(lines, head) {
-        const iOid = head.indexOf('订单号'), iH=7, iW=22, iAA=26, iAB=27, iAG=32;
-        dataStore.afterList = [];
-        lines.slice(1).forEach(cols => {
-            if(!cols[iOid] || cols[iW] === "订单取消") return;
-            dataStore.afterList.push({ oid: cols[iOid], h: cols[iH], w: cols[iW], aa: cols[iAA], ab: cols[iAB], money: (parseFloat(cols[iAG]) || 0) * 0.7 });
-        });
-        updateAfterTable(); document.getElementById('aftersaleTableArea').style.display = 'block';
-    }
-
-    function updateAfterTable() {
-        const b = document.getElementById('aftersaleBody'); b.innerHTML = ''; let total = 0;
-        dataStore.afterList.forEach((it, idx) => {
-            total += it.money;
-            b.innerHTML += `<tr class="${(it.aa === '是' || it.ab === '是') ? 'warn-row' : ''}">
-                <td>${it.oid}</td><td>${it.h}</td><td>${it.w}</td><td>${it.aa||'-'}</td><td>${it.ab||'-'}</td>
-                <td><input type="number" class="btn-outline" style="width:100px; color:#000; font-weight:bold;" value="${it.money.toFixed(2)}" onchange="dataStore.afterList[${idx}].money=parseFloat(this.value)||0;updateAfterTable()"></td></tr>`;
-        });
-        document.getElementById('stat-af-refund').innerText = '¥' + total.toFixed(2); document.getElementById('stat-af-count').innerText = dataStore.afterList.length;
-    }
-
+    // ===== 管理中心 & 待匹配订单 =====
     function confirmClearLogs() {
         const btn = document.getElementById('clearLogsBtn');
         if(clearConfirmStage === 0) {
@@ -1154,11 +1119,6 @@
             pendingList.unshift({ oid, sku, spec, size: document.getElementById('quickSizeInput').value.trim() || "均码", state: "已到仓" });
             savePending(); renderPending(); showToast("✅ 已成功录入待匹配"); currentOverlay.remove();
         };
-    }
-
-    function exportData() {
-        const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dataStore.profitList), "利润");
-        XLSX.writeFile(wb, `利润报表_${new Date().toLocaleDateString()}.xlsx`);
     }
 
     function showManualRecordModal() { document.getElementById('manualModal').style.display = 'flex'; }
@@ -1206,7 +1166,12 @@
         XLSX.writeFile(wb, "待匹配订单_" + new Date().toLocaleDateString() + ".xlsx");
     }
 
-    window.onload = function(){ renderLogs(); renderPurchaseManagement(); };
+    window.onload = function(){
+        renderLogs();
+        renderPurchaseManagement();
+        updateAliasBadge();
+        renderMatchAliasQuery();
+    };
     setTimeout(renderPending, 1000);
 </script>
 </body>
