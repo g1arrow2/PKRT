@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PKRT得物运营-本地缓存-V1.0</title>
+    <title>得物运营-不联网-V1.0</title>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
     <style>
         :root {
@@ -95,7 +95,7 @@
         .btn-success:hover { background:#059669; }
         .btn-danger { background:var(--danger); color:white; }
         .btn-danger:hover { background:#DC2626; }
-        .btn-outline { background:white; border:1px solid var(--border); color:var(--text-light); font-size:0.8rem; padding:6px 12px; }
+        .btn-outline { background:white; border:1px solid var(--border); color:var(--text-light); font-size:0.8rem; padding:6px 12px; border-radius:6px; cursor:pointer; transition:all 0.2s; display:inline-flex; align-items:center; gap:4px; }
         .btn-outline:hover { border-color:var(--primary); color:var(--primary); background:var(--primary-light); }
 
         .toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:rgba(17, 24, 39, 0.9); color:white; padding:12px 30px; border-radius:8px; font-size:15px; font-weight:bold; z-index:10005; opacity:0; transition:all 0.3s ease; pointer-events:none; text-align:center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); margin-top: -20px; }
@@ -121,10 +121,66 @@
         .btn-copy-modern:hover { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
         .btn-copy-modern.copied { background: var(--success); color: white; border-color: var(--success); }
 
-        .pur-card { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+        /* 采购汇总卡片与核查状态样式 */
+        .pur-card { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; position: relative; }
         .pur-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 16px 20px; background: #FAFAFA; border-bottom: 1px solid var(--border); transition: background 0.3s; flex-wrap: wrap; }
+        .pur-card.has-verified-ribbon .pur-header { padding-left: 54px; }
         .pur-body { padding: 16px 20px; }
         .pur-sku-title { font-size: 1.15rem; font-weight: 800; color: var(--text); font-family: 'SF Mono', Monaco, monospace; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+        /* 左上角斜杠「核查完毕」角标（由关联链接的核查状态决定） */
+        .verified-corner-ribbon {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 84px;
+            height: 84px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .verified-corner-ribbon span {
+            position: absolute;
+            display: block;
+            width: 118px;
+            padding: 3px 0;
+            background: linear-gradient(135deg, #059669, #10B981);
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-align: center;
+            transform: rotate(-45deg);
+            top: 18px;
+            left: -29px;
+        }
+
+        /* 无已核查链接时高亮提示 */
+        .pur-card.is-unverified {
+            border: 2px solid #F97316 !important;
+            background: #FFFBF5;
+            box-shadow: 0 4px 14px rgba(249, 115, 22, 0.14);
+        }
+        .pur-card.is-unverified .pur-header {
+            background: #FFF7ED;
+            border-bottom-color: #FED7AA;
+        }
+        .unverified-alert-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #B91C1C;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            margin-top: 10px;
+        }
 
         .custom-checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
         .custom-checkbox input { display: none; }
@@ -134,7 +190,7 @@
         .chk-label { font-size: 0.95rem; font-weight: 600; color: var(--text-light); transition: color 0.2s; }
         .custom-checkbox input:checked ~ .chk-label { color: var(--success); }
 
-        .pur-card.is-purchased { border-color: var(--success); box-shadow: 0 0 0 1px var(--success); }
+        .pur-card.is-purchased { border-color: var(--success) !important; box-shadow: 0 0 0 1px var(--success); background: var(--card); }
         .pur-card.is-purchased .pur-header { background: var(--success-light); }
         .pur-card.is-purchased .pur-sku-title { color: #065F46; }
         .pur-card.is-purchased .count-badge { background: white; color: var(--success) !important; }
@@ -145,8 +201,9 @@
         .table-input:focus { border-color: var(--primary); }
 
         .purchase-link-list{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
-        .purchase-link{color:var(--primary);text-decoration:none;font-weight:700;background:var(--primary-light);padding:3px 8px;border-radius:6px}
+        .purchase-link{color:var(--primary);text-decoration:none;font-weight:700;background:var(--primary-light);padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;}
         .purchase-link:hover{text-decoration:underline}
+        .purchase-link.verified-link{background:var(--success-light);color:#065F46;border:1px solid #A7F3D0;}
         .purchase-edit-btn{padding:4px 8px;border:1px solid var(--border);background:white;border-radius:6px;cursor:pointer;font-weight:600;color:var(--text-light)}
         .purchase-edit-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
         .purchase-form-modal{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -161,6 +218,80 @@
         .order-price{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:5px;background:#F1F5F9;color:#334155;font-weight:700}
         .shanghai-alert{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:5px;background:#FEE2E2;color:#B91C1C;font-weight:800}
         .exchange-alert{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:5px;background:#FEF3C7;color:#92400E;font-weight:800}
+
+        /* 采购管理（1对N链接及单条链接核查）样式 */
+        .pm-link-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .pm-link-item:last-child { margin-bottom: 0; }
+        .pm-link-item.is-verified {
+            background: #F0FDF4;
+            border-color: #BBF7D0;
+        }
+        .btn-verify {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #CBD5E1;
+            background: #FFFFFF;
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-verify:hover {
+            border-color: var(--success);
+            color: var(--success);
+            background: var(--success-light);
+        }
+        .btn-verify.checked {
+            background: var(--success);
+            border-color: var(--success);
+            color: #FFFFFF;
+        }
+        .btn-verify.checked:hover {
+            background: #059669;
+            color: #FFFFFF;
+        }
+        .btn-del-oos {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #FECACA;
+            background: #FEF2F2;
+            color: #B91C1C;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-del-oos:hover {
+            background: #EF4444;
+            border-color: #EF4444;
+            color: #FFFFFF;
+        }
+        .link-state-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+        .link-state-tag.verified { background: var(--success-light); color: #065F46; }
+        .link-state-tag.unverified { background: #F1F5F9; color: #64748B; }
 
         /* 多货号同款匹配样式 */
         .pur-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid var(--border); }
@@ -389,19 +520,40 @@
     <!-- 采购管理模块 -->
     <div id="purchase-manage-mod" class="module-content">
         <div class="card">
-            <h2>🔗 采购管理 <span style="font-size:.8rem;color:var(--text-light);font-weight:500;">保存货号对应的拼多多采购链接</span></h2>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;">
-                <button class="btn btn-primary" onclick="openPurchaseForm()">➕ 新增采购链接</button>
-                <button class="btn btn-success" onclick="exportPurchaseLinks()">📥 导出采购链接表</button>
+            <h2>🔗 采购管理 <span style="font-size:.8rem;color:var(--text-light);font-weight:500;">每个货号可匹配 1-N 个采购链接；核查仅针对单条链接，支持一键导入/导出货源链接报表</span></h2>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                    <button class="btn btn-primary" onclick="openPurchaseForm()">➕ 新增采购链接</button>
+                    <label class="btn btn-primary" style="cursor:pointer;background:#0284C7;">
+                        📤 导入货源链接报表
+                        <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importPurchaseLinksExcel(this)">
+                    </label>
+                    <button class="btn btn-outline" onclick="downloadPurchaseLinkTemplate()">📄 下载导入模板</button>
+                    <button class="btn btn-success" onclick="exportPurchaseLinks()">📥 导出采购链接表</button>
+                </div>
+                <div id="pmStatsInfo" style="font-size:0.88rem;color:var(--text-light);font-weight:600;"></div>
             </div>
         </div>
         <div class="card">
             <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;">
-                <h2 style="margin:0;border:0;padding:0;">采购链接库</h2>
-                <input id="pmSearch" class="search-input" placeholder="🔍 搜索货号或链接" oninput="renderPurchaseManagement()">
+                <h2 style="margin:0;border:0;padding:0;">采购链接库（按货号聚合 1-N 链接）</h2>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    <select id="pmVerifyFilter" class="search-input" style="width:170px;padding:9px 12px;" onchange="renderPurchaseManagement()">
+                        <option value="all">全部货号</option>
+                        <option value="has_verified">存在已核查链接</option>
+                        <option value="no_verified">无已核查链接</option>
+                    </select>
+                    <input id="pmSearch" class="search-input" placeholder="🔍 搜索货号、链接或备注" oninput="renderPurchaseManagement()">
+                </div>
             </div>
             <div style="overflow-x:auto;"><table>
-                <thead><tr><th style="width:180px;">得物货号</th><th>拼多多链接</th><th style="width:220px;">备注</th><th style="width:180px;">操作</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th style="width:200px;">得物货号</th>
+                        <th>关联拼多多采购链接（1-N条）与单条链接核查</th>
+                        <th style="width:130px;">货号操作</th>
+                    </tr>
+                </thead>
                 <tbody id="pmBody"></tbody>
             </table></div>
         </div>
@@ -414,6 +566,12 @@
                 <div><label>* 得物货号</label><input id="pfSku" placeholder="例如：6XS-XXTZ025-MY3"></div>
                 <div><label>* 拼多多链接</label><input id="pfLink" placeholder="https://mobile.yangkeduo.com/..."></div>
                 <div><label>备注</label><textarea id="pfRemark" placeholder="例如：黑色主链接、备用链接、已验证尺码等"></textarea></div>
+                <div>
+                    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
+                        <input type="checkbox" id="pfVerified" style="width:16px;height:16px;accent-color:var(--success);">
+                        <span>✅ 确认该条采购链接已核查完毕</span>
+                    </label>
+                </div>
             </div>
             <div class="purchase-form-actions">
                 <button class="btn btn-outline" onclick="closePurchaseForm()">取消</button>
@@ -462,12 +620,20 @@
     const PURCHASE_PRICE_KEY = 'purchase_order_price_v1';
     const ALIAS_KEY = 'sku_alias_groups_v1';
 
-    let purchaseLinks = JSON.parse(localStorage.getItem(PURCHASE_MANAGE_KEY) || '[]').map(x => ({...x, remark: x.remark || ''}));
+    let purchaseLinks = JSON.parse(localStorage.getItem(PURCHASE_MANAGE_KEY) || '[]').map(x => ({
+        ...x,
+        remark: x.remark || '',
+        verified: !!x.verified,
+        verifiedAt: x.verifiedAt || ''
+    }));
     let aliasGroups = JSON.parse(localStorage.getItem(ALIAS_KEY) || '[]');
     let editingAliasId = '';
 
     function savePurchaseLinks(){ localStorage.setItem(PURCHASE_MANAGE_KEY, JSON.stringify(purchaseLinks)); }
-    function getPurchaseLinks(sku){ return purchaseLinks.filter(x => x.sku === String(sku || '').trim()); }
+    function getPurchaseLinks(sku){
+        const target = normalizeSku(sku);
+        return purchaseLinks.filter(x => normalizeSku(x.sku) === target);
+    }
     function normalizePurchaseUrl(url){ let v = String(url || '').trim(); if(!v) return ''; return /^https?:\/\//i.test(v) ? v : 'https://' + v; }
     function escapeHtml(v){ return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
@@ -487,17 +653,28 @@
         if (!target) return null;
         return aliasGroups.find(g => g.skus.some(s => normalizeSku(s) === target)) || null;
     }
+
+    // 获取某组货号下所有采购链接（保留每条链接独立的 verified 状态）
     function getGroupPurchaseLinks(skuList) {
         const normSet = new Set(skuList.map(normalizeSku));
-        const seenUrl = new Set();
-        const result = [];
+        const byUrl = new Map();
         purchaseLinks.forEach(item => {
-            if (normSet.has(normalizeSku(item.sku)) && !seenUrl.has(item.url)) {
-                seenUrl.add(item.url);
-                result.push(item);
+            if (normSet.has(normalizeSku(item.sku))) {
+                const existing = byUrl.get(item.url);
+                if (!existing) {
+                    byUrl.set(item.url, { ...item });
+                } else if (item.verified && !existing.verified) {
+                    existing.verified = true;
+                    existing.verifiedAt = item.verifiedAt;
+                }
             }
         });
-        return result;
+        return Array.from(byUrl.values());
+    }
+
+    // 核查仅针对链接：当且仅当该货号（或合并组）关联链接中存在至少一条已核查链接时，汇总才显示“核查完毕”
+    function hasAnyVerifiedLink(skuList) {
+        return getGroupPurchaseLinks(skuList).some(x => !!x.verified);
     }
 
     function showToast(msg) {
@@ -514,7 +691,7 @@
         document.querySelectorAll('.module-content').forEach(m => m.classList.remove('active'));
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         document.getElementById(id).classList.add('active');
-        if(event) event.currentTarget.classList.add('active');
+        if(event && event.currentTarget) event.currentTarget.classList.add('active');
     }
 
     window.copyText = function(text, typeName = '内容', btnElement = null) {
@@ -573,7 +750,6 @@
         } else if(type === 'pending_match') {
             dataStore.pendingMatchSkus.clear();
             lines.slice(1).forEach(cols => {
-                // 剩余待匹配表的货号列强制读取为 E列 (索引4)
                 const skuE = String(cols[4] || '').trim();
                 if (skuE) {
                     const key = normalizeSku(skuE);
@@ -691,7 +867,7 @@
         XLSX.writeFile(wb, `快递匹配存档_${df || '全部'}.xlsx`);
     }
 
-    // ===== 采购汇总模块（含多货号同款合并） =====
+    // ===== 采购汇总模块（含多货号同款合并 + 单条链接核查状态同步） =====
     function reRenderPur() {
         if (lastPurLines.length) renderPur(lastPurLines, lastPurHead);
     }
@@ -748,10 +924,12 @@
         area.innerHTML = '';
 
         const mergedCardCount = sortedBuckets.filter(b => b.isGroup && b.activeSkuCounts.size > 1).length;
+        const unverifiedCount = sortedBuckets.filter(b => !hasAnyVerifiedLink(b.allGroupSkus)).length;
         const summaryEl = document.getElementById('purSummaryInfo');
         if (summaryEl) {
             summaryEl.textContent = `共 ${totalOrderCount} 单 → 汇总为 ${sortedBuckets.length} 个款式卡片` +
-                (mergedCardCount ? `（其中 ${mergedCardCount} 组触发多货号合并）` : '');
+                (mergedCardCount ? `（其中 ${mergedCardCount} 组触发多货号合并）` : '') +
+                (unverifiedCount ? ` ｜ ⚠️ ${unverifiedCount} 款暂无已核查链接` : ' ｜ ✅ 全部存在已核查链接');
         }
 
         const regionRegex = /上海|新疆|西藏|甘肃|内蒙古|青海|宁夏/;
@@ -760,9 +938,15 @@
             const count = bucket.orders.length;
             const isPurchased = purchasedKeys.has(bucket.key);
             const links = getGroupPurchaseLinks(bucket.allGroupSkus);
+            // 只要该货号下还有至少1条已核查完毕的链接，即显示“核查完毕”；若已核查链接全部删除/取消，则取消核查标识
+            const hasVerified = links.some(x => !!x.verified);
+
             const linksHtml = links.length
-                ? `<div class="purchase-link-list">${links.map((x, i) => `<a class="purchase-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">采购链接${i + 1}</a>`).join('')}</div>`
-                : `<span style="color:var(--text-light);font-size:.82rem;">暂无采购链接</span>`;
+                ? `<div class="purchase-link-list">${links.map((x, i) => `
+                    <a class="purchase-link ${x.verified ? 'verified-link' : ''}" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(x.remark || x.url)}">
+                        ${x.verified ? '✔ ' : ''}采购链接${i + 1}${x.remark ? ` (${escapeHtml(x.remark)})` : ''}
+                    </a>`).join('')}</div>`
+                : `<span style="color:#B91C1C;font-size:.82rem;font-weight:600;">暂无采购链接</span>`;
 
             let subSkuHtml = '';
             if (bucket.isGroup) {
@@ -818,24 +1002,39 @@
                 </div>`;
             });
 
-            const pendingBorderStyle = (pendingTotal > 0 && !isPurchased)
+            const pendingBorderStyle = (pendingTotal > 0 && !isPurchased && hasVerified)
                 ? 'border:2px solid var(--warning);background-color:#FFFAF0;'
                 : '';
             const primarySkuForCopy = bucket.allGroupSkus[0];
 
-            area.innerHTML += `<div class="res-item card pur-card ${isPurchased ? 'is-purchased' : ''}" data-key="${escapeHtml(bucket.key)}" data-count="${count}" style="${pendingBorderStyle}">
+            const cardClasses = [
+                'res-item',
+                'card',
+                'pur-card',
+                isPurchased ? 'is-purchased' : '',
+                hasVerified ? 'has-verified-ribbon' : 'is-unverified'
+            ].filter(Boolean).join(' ');
+
+            area.innerHTML += `<div class="${cardClasses}" data-key="${escapeHtml(bucket.key)}" data-count="${count}" style="${pendingBorderStyle}">
+                ${hasVerified ? `<div class="verified-corner-ribbon"><span>核查完毕</span></div>` : ''}
                 <div class="pur-header">
                     <div style="min-width:0;flex:1;">
                         <div class="pur-sku-title">📦 ${escapeHtml(bucket.title)}
                             <span class="count-badge" style="background:var(--primary-light);color:var(--primary-dark);padding:4px 10px;border-radius:6px;font-size:.85rem;font-weight:700">${count} 单</span>
                             ${bucket.isGroup ? `<span class="group-badge">🔗 同款组 (${bucket.allGroupSkus.length}个货号)</span>` : ''}
-                            <button class="purchase-edit-btn" onclick="openPurchaseForm('${encodeURIComponent(primarySkuForCopy)}')">✏️ 修改采购链接</button>
+                            <button class="purchase-edit-btn" onclick="openPurchaseForm('${encodeURIComponent(primarySkuForCopy)}')">➕ 添加采购链接</button>
                             <button class="purchase-edit-btn" onclick="${bucket.isGroup ? `editAliasGroup('${bucket.groupId}')` : `quickBindSku('${encodeURIComponent(bucket.title)}')`}">${bucket.isGroup ? '🔗 编辑同款组' : '🔗 绑定同款货号'}</button>
                         </div>
                         ${subSkuHtml}
                         <div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                             <strong style="font-size:.82rem;color:var(--text-light)">采购链接：</strong>${linksHtml}
                         </div>
+                        ${!hasVerified ? `
+                            <div class="unverified-alert-banner">
+                                <span>⚠️ 未核查货源：该货号当前无已核查链接，到货后需要检查货源！</span>
+                                <button class="btn-verify" onclick="goToPurchaseManageSku('${encodeURIComponent(primarySkuForCopy)}')">去采购管理核查链接 →</button>
+                            </div>
+                        ` : ''}
                     </div>
                     <label class="custom-checkbox">
                         <input type="checkbox" ${isPurchased ? 'checked' : ''} onchange="togglePurchased('${escapeHtml(bucket.key)}',this.checked)">
@@ -856,6 +1055,25 @@
                 </div>
             </div>`;
         });
+    }
+
+    function goToPurchaseManageSku(encodedSku) {
+        const sku = decodeURIComponent(encodedSku);
+        const existing = getPurchaseLinks(sku);
+        if (existing.length === 0) {
+            openPurchaseForm(encodedSku);
+            return;
+        }
+        document.querySelectorAll('.module-content').forEach(m => m.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('purchase-manage-mod').classList.add('active');
+        const navBtns = document.querySelectorAll('.nav-btn');
+        if (navBtns[3]) navBtns[3].classList.add('active');
+        const searchEl = document.getElementById('pmSearch');
+        if (searchEl) {
+            searchEl.value = sku;
+            renderPurchaseManagement();
+        }
     }
 
     // ===== 多货号同款组管理弹窗 =====
@@ -997,20 +1215,23 @@
         reader.readAsArrayBuffer(file);
     }
 
-    // ===== 采购管理（链接库） =====
+    // ===== 采购管理（1-N 采购链接库 + 单条链接核查 + 报表导入导出） =====
     function openPurchaseForm(encodedSku='', editId=''){
         const modal = document.getElementById('purchase-form-modal');
         if(!modal) return;
         const sku = encodedSku ? decodeURIComponent(encodedSku) : '';
-        const skuLinks = sku ? getPurchaseLinks(sku) : [];
-        const item = editId ? purchaseLinks.find(v => v.id === editId) : (skuLinks.length === 1 ? skuLinks[0] : null);
-        document.getElementById('purchase-form-title').textContent = item ? '修改采购链接' : '新增采购链接';
+        const item = editId ? purchaseLinks.find(v => v.id === editId) : null;
+        document.getElementById('purchase-form-title').textContent = item ? '修改采购链接' : (sku ? `为【${sku}】新增采购链接` : '新增采购链接');
         document.getElementById('pfSku').value = item?.sku || sku;
         document.getElementById('pfLink').value = item?.url || '';
         document.getElementById('pfRemark').value = item?.remark || '';
+        document.getElementById('pfVerified').checked = item ? !!item.verified : false;
         modal.dataset.editId = item?.id || '';
         modal.style.display = 'flex';
-        setTimeout(() => document.getElementById('pfSku').focus(), 50);
+        setTimeout(() => {
+            if (sku && !item) document.getElementById('pfLink').focus();
+            else document.getElementById('pfSku').focus();
+        }, 50);
     }
     function closePurchaseForm(){
         const modal = document.getElementById('purchase-form-modal');
@@ -1021,33 +1242,278 @@
         const sku = document.getElementById('pfSku').value.trim();
         const url = normalizePurchaseUrl(document.getElementById('pfLink').value);
         const remark = document.getElementById('pfRemark').value.trim();
+        const verified = document.getElementById('pfVerified').checked;
         const editId = modal?.dataset.editId || '';
         if(!sku || !url) return showToast('❌ 得物货号和拼多多链接均不能为空');
         if(editId){
             const item = purchaseLinks.find(v => v.id === editId);
-            if(item){ item.sku = sku; item.url = url; item.remark = remark; }
-            showToast('✅ 采购链接已修改');
+            if(item){
+                item.sku = sku;
+                item.url = url;
+                item.remark = remark;
+                item.verified = verified;
+                item.verifiedAt = verified ? (item.verifiedAt || new Date().toLocaleString()) : '';
+            }
+            showToast('✅ 采购链接已修改并同步');
         }else{
-            purchaseLinks.push({ id: Date.now() + '_' + Math.random().toString(36).slice(2), sku, url, remark });
-            showToast('✅ 采购链接已保存');
+            purchaseLinks.push({
+                id: Date.now() + '_' + Math.random().toString(36).slice(2),
+                sku,
+                url,
+                remark,
+                verified,
+                verifiedAt: verified ? new Date().toLocaleString() : ''
+            });
+            showToast('✅ 采购链接已保存并同步');
         }
-        savePurchaseLinks(); closePurchaseForm(); renderPurchaseManagement();
+        savePurchaseLinks();
+        closePurchaseForm();
+        renderPurchaseManagement();
         if(lastPurLines.length) renderPur(lastPurLines, lastPurHead);
     }
+
+    function toggleVerifyPurchaseLink(id) {
+        const item = purchaseLinks.find(x => x.id === id);
+        if (!item) return;
+        item.verified = !item.verified;
+        item.verifiedAt = item.verified ? new Date().toLocaleString() : '';
+        savePurchaseLinks();
+        renderPurchaseManagement();
+        if (lastPurLines.length) renderPur(lastPurLines, lastPurHead);
+
+        if (item.verified) {
+            showToast(`✅ 该采购链接已确认核查完毕，已同步至采购汇总`);
+        } else {
+            const remainingVerified = getPurchaseLinks(item.sku).some(x => x.verified);
+            showToast(remainingVerified
+                ? `⚠️ 已取消该条链接核查标识（货号下仍有其他已核查链接）`
+                : `⚠️ 已取消核查标识，该货号已无其他已核查链接`);
+        }
+    }
+
+    // 删除采购链接（含“已核查链接下架没货删除”逻辑：若该货号无其他已核查链接，则自动取消汇总上的核查标识）
+    function deletePurchaseLink(id, isOutOfStock = false){
+        const targetItem = purchaseLinks.find(x => x.id === id);
+        if (!targetItem) return;
+
+        const confirmText = isOutOfStock
+            ? (targetItem.verified
+                ? `确认该【已核查】链接已下架没货并删除吗？\n删除后若货号【${targetItem.sku}】无其他已核查链接，将自动取消该货号在采购汇总中的已核查标识。`
+                : `确认该链接已下架没货并删除吗？`)
+            : '确认删除这条采购链接吗？';
+
+        if(!confirm(confirmText)) return;
+
+        const sku = targetItem.sku;
+        const wasVerified = !!targetItem.verified;
+        purchaseLinks = purchaseLinks.filter(x => x.id !== id);
+        savePurchaseLinks();
+        renderPurchaseManagement();
+        if(lastPurLines.length) renderPur(lastPurLines, lastPurHead);
+
+        if (wasVerified) {
+            const hasOtherVerified = getPurchaseLinks(sku).some(x => x.verified);
+            if (!hasOtherVerified) {
+                showToast(`🗑️ 已删除下架链接；货号【${sku}】无其他已核查链接，已取消核查标识`);
+            } else {
+                showToast(`🗑️ 已删除下架链接；货号【${sku}】仍有其他已核查链接，保留核查标识`);
+            }
+        } else {
+            showToast('✅ 已删除采购链接');
+        }
+    }
+
+    function deletePurchaseSkuGroup(encodedSku) {
+        const sku = decodeURIComponent(encodedSku);
+        if (!confirm(`确认删除货号【${sku}】下的全部采购链接吗？`)) return;
+        const target = normalizeSku(sku);
+        purchaseLinks = purchaseLinks.filter(x => normalizeSku(x.sku) !== target);
+        savePurchaseLinks();
+        renderPurchaseManagement();
+        if (lastPurLines.length) renderPur(lastPurLines, lastPurHead);
+        showToast(`✅ 已删除货号 ${sku} 的全部采购链接`);
+    }
+
     function renderPurchaseManagement(){
         const body = document.getElementById('pmBody'); if(!body) return;
         const q = (document.getElementById('pmSearch')?.value || '').trim().toLowerCase();
-        const arr = purchaseLinks.filter(x => !q || x.sku.toLowerCase().includes(q) || x.url.toLowerCase().includes(q) || (x.remark || '').toLowerCase().includes(q));
-        body.innerHTML = arr.length ? arr.map(x => `<tr><td style="font-family:monospace;font-weight:700">${escapeHtml(x.sku)}</td><td><a class="purchase-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.url)}</a></td><td>${escapeHtml(x.remark || '-')}</td><td><button class="btn-outline" onclick="openPurchaseForm('','${x.id}')">✏️ 修改</button> <button class="btn-outline" style="color:var(--danger)" onclick="deletePurchaseLink('${x.id}')">🗑️ 删除</button></td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text-light);padding:30px">暂无采购链接</td></tr>';
+        const statusFilter = document.getElementById('pmVerifyFilter')?.value || 'all';
+
+        const skuGroups = new Map();
+        purchaseLinks.forEach(item => {
+            const norm = normalizeSku(item.sku);
+            if (!skuGroups.has(norm)) {
+                skuGroups.set(norm, { sku: item.sku, items: [] });
+            }
+            skuGroups.get(norm).items.push(item);
+        });
+
+        const totalSkuCount = skuGroups.size;
+        const totalVerifiedLinks = purchaseLinks.filter(i => i.verified).length;
+        const statsEl = document.getElementById('pmStatsInfo');
+        if (statsEl) {
+            statsEl.textContent = `共 ${totalSkuCount} 个货号 ｜ 共 ${purchaseLinks.length} 条链接（✅ 已核查链接 ${totalVerifiedLinks} 条 / ⬜ 未核查链接 ${purchaseLinks.length - totalVerifiedLinks} 条）`;
+        }
+
+        const filteredGroups = Array.from(skuGroups.values()).filter(g => {
+            const hasVerified = g.items.some(i => i.verified);
+            if (statusFilter === 'has_verified' && !hasVerified) return false;
+            if (statusFilter === 'no_verified' && hasVerified) return false;
+            if (!q) return true;
+            return g.sku.toLowerCase().includes(q) ||
+                g.items.some(i => i.url.toLowerCase().includes(q) || (i.remark || '').toLowerCase().includes(q));
+        });
+
+        if (!filteredGroups.length) {
+            body.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-light);padding:30px">暂无匹配的采购链接记录</td></tr>';
+            return;
+        }
+
+        body.innerHTML = filteredGroups.map(g => {
+            const verifiedCount = g.items.filter(i => i.verified).length;
+            const linksHtml = g.items.map((x, idx) => `
+                <div class="pm-link-item ${x.verified ? 'is-verified' : ''}">
+                    <div style="flex:1;min-width:240px;word-break:break-all;">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                            <span style="font-size:0.78rem;font-weight:700;color:var(--text-light);">链接 ${idx + 1}</span>
+                            <span class="link-state-tag ${x.verified ? 'verified' : 'unverified'}">${x.verified ? '✅ 链接已核查' : '⬜ 链接未核查'}</span>
+                            ${x.remark ? `<span style="background:#EEF2FF;color:#4338CA;font-size:0.76rem;font-weight:700;padding:2px 8px;border-radius:4px;">${escapeHtml(x.remark)}</span>` : ''}
+                            ${x.verified && x.verifiedAt ? `<span style="font-size:0.74rem;color:#059669;">核查时间: ${escapeHtml(x.verifiedAt)}</span>` : ''}
+                        </div>
+                        <a class="purchase-link ${x.verified ? 'verified-link' : ''}" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.url)}</a>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <button class="btn-verify ${x.verified ? 'checked' : ''}" onclick="toggleVerifyPurchaseLink('${x.id}')">
+                            ${x.verified ? '✅ 已核查完毕 (点击取消)' : '⬜ 确认核查完毕'}
+                        </button>
+                        <button class="btn-outline" onclick="openPurchaseForm('','${x.id}')">✏️ 修改</button>
+                        <button class="btn-del-oos" onclick="deletePurchaseLink('${x.id}', true)" title="下架没货时删除该链接">🚫 下架删除</button>
+                    </div>
+                </div>
+            `).join('');
+
+            return `<tr>
+                <td style="vertical-align:top;">
+                    <div style="font-family:'SF Mono',Monaco,monospace;font-weight:800;font-size:1rem;color:var(--text);">${escapeHtml(g.sku)}</div>
+                    <div style="font-size:0.78rem;color:var(--text-light);margin-top:6px;">共 ${g.items.length} 条链接（已核查 ${verifiedCount} 条）</div>
+                </td>
+                <td>${linksHtml}</td>
+                <td style="vertical-align:top;">
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                        <button class="btn btn-primary" style="padding:7px 12px;font-size:0.8rem;justify-content:center;" onclick="openPurchaseForm('${encodeURIComponent(g.sku)}')">➕ 追加链接</button>
+                        <button class="btn btn-outline" style="padding:7px 12px;font-size:0.8rem;color:var(--danger);justify-content:center;" onclick="deletePurchaseSkuGroup('${encodeURIComponent(g.sku)}')">🗑️ 删除整组</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
     }
-    function deletePurchaseLink(id){
-        if(!confirm('确认删除这条采购链接吗？')) return;
-        purchaseLinks = purchaseLinks.filter(x => x.id !== id); savePurchaseLinks(); renderPurchaseManagement();
-        if(lastPurLines.length) renderPur(lastPurLines, lastPurHead); showToast('✅ 已删除');
+
+    // ===== 导入/导出货源链接报表 =====
+    function downloadPurchaseLinkTemplate() {
+        const sampleRows = [
+            { '得物货号': '6XS-XXTZ025-MY3', '拼多多链接': 'https://mobile.yangkeduo.com/goods.html?goods_id=123456789', '备注': '主链接-黑色', '核查状态': '已核查完毕' },
+            { '得物货号': '6XS-XXTZ025-MY3', '拼多多链接': 'https://mobile.yangkeduo.com/goods.html?goods_id=987654321', '备注': '备用货源', '核查状态': '未核查' }
+        ];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sampleRows), '货源链接导入模板');
+        XLSX.writeFile(wb, '货源链接导入模板.xlsx');
+        showToast('✅ 导入模板已下载');
     }
+
+    function importPurchaseLinksExcel(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                const lines = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+                if (lines.length < 2) {
+                    input.value = '';
+                    return showToast('❌ 表格中没有可导入的数据行');
+                }
+
+                const head = lines[0].map(h => String(h || '').trim());
+                let iSku = head.findIndex(h => /货号|SKU/i.test(h));
+                let iUrl = head.findIndex(h => /链接|网址|URL|拼多多/i.test(h));
+                let iRemark = head.findIndex(h => /备注|说明/i.test(h));
+                let iVerified = head.findIndex(h => /核查|状态|验证/i.test(h));
+
+                // 兼容导出格式（第1列为序号）及无表头两列/三列表格
+                if (iSku === -1 || iUrl === -1) {
+                    if (/序号/.test(head[0]) && head.length >= 3) {
+                        iSku = 1; iUrl = 2;
+                        if (iRemark === -1 && head.length >= 4) iRemark = 3;
+                        if (iVerified === -1 && head.length >= 5) iVerified = 4;
+                    } else {
+                        iSku = 0; iUrl = 1;
+                        if (iRemark === -1 && head.length >= 3) iRemark = 2;
+                        if (iVerified === -1 && head.length >= 4) iVerified = 3;
+                    }
+                }
+
+                let addedCount = 0;
+                let updatedCount = 0;
+                let skippedCount = 0;
+                const nowStr = new Date().toLocaleString();
+
+                lines.slice(1).forEach(cols => {
+                    const sku = String(cols[iSku] || '').trim();
+                    const rawUrl = String(cols[iUrl] || '').trim();
+                    if (!sku || !rawUrl) {
+                        skippedCount++;
+                        return;
+                    }
+                    const url = normalizePurchaseUrl(rawUrl);
+                    const remark = iRemark > -1 ? String(cols[iRemark] || '').trim() : '';
+                    const verifiedRaw = iVerified > -1 ? String(cols[iVerified] || '').trim() : '';
+                    const hasVerifiedCol = iVerified > -1 && verifiedRaw !== '';
+                    const verifiedVal = /^(已核查|核查完毕|是|已验证|1|true|yes|✔|✅)/i.test(verifiedRaw);
+
+                    // 同一货号 + 同一链接 去重合并更新，不同链接则追加为该货号的 1-N 链接
+                    const existing = purchaseLinks.find(x => normalizeSku(x.sku) === normalizeSku(sku) && x.url === url);
+                    if (existing) {
+                        if (remark) existing.remark = remark;
+                        if (hasVerifiedCol) {
+                            existing.verified = verifiedVal;
+                            existing.verifiedAt = verifiedVal ? (existing.verifiedAt || nowStr) : '';
+                        }
+                        updatedCount++;
+                    } else {
+                        purchaseLinks.push({
+                            id: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+                            sku,
+                            url,
+                            remark,
+                            verified: hasVerifiedCol ? verifiedVal : false,
+                            verifiedAt: (hasVerifiedCol && verifiedVal) ? nowStr : ''
+                        });
+                        addedCount++;
+                    }
+                });
+
+                savePurchaseLinks();
+                renderPurchaseManagement();
+                if (lastPurLines.length) renderPur(lastPurLines, lastPurHead);
+                showToast(`✅ 导入完成：新增 ${addedCount} 条，更新 ${updatedCount} 条` + (skippedCount ? `（跳过空行 ${skippedCount} 条）` : ''));
+            } catch (err) {
+                showToast('❌ 导入失败，请检查报表文件格式');
+            }
+            input.value = '';
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
     function exportPurchaseLinks(){
         if(purchaseLinks.length === 0) return showToast('❌ 没有采购链接可导出');
-        const exportArr = purchaseLinks.map((x, i) => ({ '序号': i + 1, '得物货号': x.sku, '拼多多链接': x.url, '备注': x.remark || '' }));
+        const exportArr = purchaseLinks.map((x, i) => ({
+            '序号': i + 1,
+            '得物货号': x.sku,
+            '拼多多链接': x.url,
+            '备注': x.remark || '',
+            '核查状态': x.verified ? '已核查完毕' : '未核查',
+            '核查时间': x.verifiedAt || ''
+        }));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportArr), '采购链接库');
         XLSX.writeFile(wb, `采购链接库_${new Date().toLocaleDateString()}.xlsx`);
